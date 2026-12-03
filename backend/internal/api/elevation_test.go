@@ -50,6 +50,7 @@ func strList(v any) []string {
 func TestImpersonationRoleMatrix(t *testing.T) {
 	e := newManualEnv(t)
 	tn := e.tenant(store.TenantActive, false)
+	e.tenant(store.TenantActive, false) // a second tenant: super admin rights are checked via the tenant list (≥ 2)
 	mail := func(p string) string { return p + "." + uuid.NewString()[:6] + "@corp.test" }
 	admin := e.user(tn, mail("ta"), store.RoleTenantAdmin)
 	admin2 := e.user(tn, mail("ta2"), store.RoleTenantAdmin)
