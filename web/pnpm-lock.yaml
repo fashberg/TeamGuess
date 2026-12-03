@@ -30,8 +30,8 @@ importers:
         specifier: 6.5.0
         version: 6.5.0(@emotion/react@11.14.0(@types/react@19.1.13)(react@19.1.10))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.1.13)(react@19.1.10))(@types/react@19.1.13)(react@19.1.10))(@types/react@19.1.13)(react-dom@19.1.10(react@19.1.10))(react@19.1.10)
       '@mui/material-nextjs':
-        specifier: 6.5.0
-        version: 6.5.0(@emotion/cache@11.14.0)(@emotion/react@11.14.0(@types/react@19.1.13)(react@19.1.10))(@types/react@19.1.13)(next@15.5.28(@playwright/test@1.55.1)(@types/node@22.18.6)(react-dom@19.1.10(react@19.1.10))(react@19.1.10))(react@19.1.10)
+        specifier: 9.6.0
+        version: 9.6.0(@emotion/cache@11.14.0)(@emotion/react@11.14.0(@types/react@19.1.13)(react@19.1.10))(@types/react@19.1.13)(next@15.5.28(@playwright/test@1.55.1)(@types/node@22.18.6)(react-dom@19.1.10(react@19.1.10))(react@19.1.10))(react@19.1.10)
       '@reduxjs/toolkit':
         specifier: 2.9.0
         version: 2.9.0(react-redux@9.2.0(@types/react@19.1.13)(react@19.1.10)(redux@5.0.1))(react@19.1.10)
@@ -110,6 +110,9 @@ packages:
   '@babel/runtime@7.29.10':
     resolution: {integrity: sha512-NpugTzbKgGrNe45Ui32cN8vCFFMxVtP/9rtfwv0nP5FRDAjvYBxJcLVpYA9mr1jxP6cnIT7x9LUzuDTbWYYNRA==}
     engines: {node: '>=6.9.0'}
+
+  '@babel/runtime@8.1.5':
+    resolution: {integrity: sha512-XR0q8unX25uRjgbf0N34x/Tn8KCOkRnipHql9RNQZZ9pAgkmrps/C/sdnKPeNj9jIXQjE/cwQOBXRXB8b/LtRA==}
 
   '@babel/template@7.29.7':
     resolution: {integrity: sha512-puq+Gf35oI24FeN11LkoUQFqv9uwNeWpxXZi/Ji3rRIoKAzKnxRaZ+Gkj0vKS9ZCiTESfng1N9LyOyXvo+m+Gg==}
@@ -374,15 +377,14 @@ packages:
       '@types/react':
         optional: true
 
-  '@mui/material-nextjs@6.5.0':
-    resolution: {integrity: sha512-VV+4BhmnY32pbPuIevs+rPl0R+bkVvqGCqRqZqNhkdBdX0pn1IHQ5mG/EfYJKoKUkF7q9FKSag5wduSTUxDqnQ==}
-    engines: {node: '>=14.0.0'}
+  '@mui/material-nextjs@9.6.0':
+    resolution: {integrity: sha512-k+37UM5McP2ZpaB5LWIlaViOTkKL9RAbwODGiqzM6DQ0q4WrqFwjkvFxOMMyuPbUfpWReu/d8MKU8QRFSkcqmA==}
     peerDependencies:
       '@emotion/cache': ^11.11.0
       '@emotion/react': ^11.11.4
       '@emotion/server': ^11.11.0
       '@types/react': ^17.0.0 || ^18.0.0 || ^19.0.0
-      next: ^13.0.0 || ^14.0.0 || ^15.0.0
+      next: ^13.0.0 || ^14.0.0 || ^15.0.0 || ^16.0.0
       react: ^17.0.0 || ^18.0.0 || ^19.0.0
     peerDependenciesMeta:
       '@emotion/cache':
@@ -1128,6 +1130,8 @@ snapshots:
 
   '@babel/runtime@7.29.10': {}
 
+  '@babel/runtime@8.1.5': {}
+
   '@babel/template@7.29.7':
     dependencies:
       '@babel/code-frame': 7.29.7
@@ -1393,9 +1397,9 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.1.13
 
-  '@mui/material-nextjs@6.5.0(@emotion/cache@11.14.0)(@emotion/react@11.14.0(@types/react@19.1.13)(react@19.1.10))(@types/react@19.1.13)(next@15.5.28(@playwright/test@1.55.1)(@types/node@22.18.6)(react-dom@19.1.10(react@19.1.10))(react@19.1.10))(react@19.1.10)':
+  '@mui/material-nextjs@9.6.0(@emotion/cache@11.14.0)(@emotion/react@11.14.0(@types/react@19.1.13)(react@19.1.10))(@types/react@19.1.13)(next@15.5.28(@playwright/test@1.55.1)(@types/node@22.18.6)(react-dom@19.1.10(react@19.1.10))(react@19.1.10))(react@19.1.10)':
     dependencies:
-      '@babel/runtime': 7.29.10
+      '@babel/runtime': 8.1.5
       '@emotion/react': 11.14.0(@types/react@19.1.13)(react@19.1.10)
       next: 15.5.28(@playwright/test@1.55.1)(@types/node@22.18.6)(react-dom@19.1.10(react@19.1.10))(react@19.1.10)
       react: 19.1.10
