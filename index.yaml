@@ -4,6 +4,33 @@ entries:
   - annotations:
       artifacthub.io/license: AGPL-3.0-only
     apiVersion: v2
+    appVersion: 0.1.1
+    created: "2026-12-03T20:52:20.34862347Z"
+    description: TeamGuess – get to know your colleagues (or family) game. Go API,
+      Next.js web app, bundled or external Postgres and Redis.
+    digest: 8d753d2a3c1a7475ce874dbec276bde4af8108f48a0f8b0cdba47d9614f8bb7b
+    home: https://github.com/fashberg/TeamGuess
+    icon: https://raw.githubusercontent.com/fashberg/TeamGuess/main/web/public/icon.svg
+    keywords:
+    - teamguess
+    - game
+    - onboarding
+    - team-building
+    - family
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - name: Folke Ashberg
+      url: https://github.com/fashberg
+    name: teamguess
+    sources:
+    - https://github.com/fashberg/TeamGuess
+    type: application
+    urls:
+    - https://github.com/fashberg/TeamGuess/releases/download/helm-chart-0.1.1/teamguess-0.1.1.tgz
+    version: 0.1.1
+  - annotations:
+      artifacthub.io/license: AGPL-3.0-only
+    apiVersion: v2
     appVersion: 0.1.0
     created: "2026-12-03T20:40:55.188233296Z"
     description: TeamGuess – get to know your colleagues (or family) game. Go API,
@@ -28,4 +55,4 @@ entries:
     urls:
     - https://github.com/fashberg/TeamGuess/releases/download/helm-chart-0.1.0/teamguess-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-03T20:40:55.188240447Z"
+generated: "2026-12-03T20:52:20.348640442Z"
