@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: Service
+metadata: { name: teamguess-web, namespace: ${NS} }
+spec:
+  selector: { app: teamguess-web }
+  ports: [{ port: 1337 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: teamguess-web, namespace: ${NS} }
+spec:
+  replicas: 1
+  # Zero downtime: new pod first; the old one stops only once the new one is ready
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: teamguess-web } }
+  template:
+    metadata: { labels: { app: teamguess-web } }
+    spec:
+      ${IMAGE_PULL_SECRETS}
+      containers:
+        - name: web
+          image: ${WEB_IMAGE}
+          imagePullPolicy: Always
+          env:
+            - { name: API_URL, value: "http://teamguess-api:8080" }
+            - { name: BASE_DOMAIN, value: "${BASE_DOMAIN}" } # subdomain mode (empty = single mode)
+            - { name: HOSTNAME, value: "::" } # IPv6 + IPv4 (dual-stack clusters probe via the IPv6 pod address)
+          ports: [{ containerPort: 1337 }]
+          readinessProbe: { httpGet: { path: /login, port: 1337 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /login, port: 1337 }, periodSeconds: 20, initialDelaySeconds: 30 }
+          # Next.js exits immediately on SIGTERM → wait 5 s first until the pod is removed from the endpoints
+          # (the node:alpine image has sleep from busybox)
+          lifecycle: { preStop: { exec: { command: ["sleep", "5"] } } }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { memory: 512Mi } }
+      terminationGracePeriodSeconds: 30

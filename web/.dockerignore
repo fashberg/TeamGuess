@@ -1,0 +1,8 @@
+# Keep local build output, dependencies and test artifacts out of the image build context
+node_modules
+.next
+.next-*
+playwright-report
+test-results
+*.tsbuildinfo
+.env.local

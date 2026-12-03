@@ -1,0 +1,3 @@
+# Keep local binaries and runtime data out of the image build context
+bin
+data

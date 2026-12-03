@@ -1,0 +1,16 @@
+# Namespace-scoped Let's Encrypt Issuer (HTTP-01) – can be created without cluster-admin.
+# Which issuer is used is set by CERT_ISSUER in the target (deploy/targets/*.env).
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata: { name: letsencrypt-prod, namespace: "${NS}" }
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: ${ACME_EMAIL}
+    privateKeySecretRef: { name: letsencrypt-prod }
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: ${INGRESS_CLASS}
+            # Traefik (k3s default): routers default to HTTPS only, HTTP-01 must answer on :80. Ignored by ingress-nginx.
+            ingressTemplate: { metadata: { annotations: { traefik.ingress.kubernetes.io/router.entrypoints: web } } }

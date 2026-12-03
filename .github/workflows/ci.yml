@@ -1,0 +1,95 @@
+# Checks on every push and pull request: Go vet + tests (incl. RLS integration tests against Postgres/Redis),
+# TypeScript check of the web app, Helm chart lint/template. E2E (Playwright) is not run here.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    # Same images, ports and credentials as the local docker-compose.yml, so the tests' defaults
+    # (internal/config: localhost:55432 / localhost:56380) work unchanged
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: teamguess
+          POSTGRES_PASSWORD: teamguess
+          POSTGRES_DB: teamguess
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U teamguess" --health-interval 2s --health-timeout 5s --health-retries 30
+      redis:
+        image: redis:7-alpine
+        ports: ["56380:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 5s --health-retries 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # internal/hygiene also checks commit messages
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      # App role without owner rights (row-level security applies to it) – deploy/postgres-init.sql
+      - name: Create app role
+        run: PGPASSWORD=teamguess psql -h localhost -p 55432 -U teamguess -d teamguess -v ON_ERROR_STOP=1 -f ../deploy/postgres-init.sql
+      - run: go vet ./...
+      # -p 1: the DB tests share one database
+      - run: go test -p 1 ./...
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit -p .
+
+  helm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Lint and render (single-host and subdomain mode)
+        run: |
+          set -euo pipefail
+          C=deploy/helm/teamguess
+          helm lint "$C" --strict
+          for v in subdomain external legacy; do helm lint "$C" --strict -f "$C/ci/$v-values.yaml"; done
+          helm template tg "$C" > /tmp/single.yaml
+          helm template tg "$C" -f "$C/ci/subdomain-values.yaml" > /tmp/subdomain.yaml
+          helm template tg "$C" -f "$C/ci/external-values.yaml" > /tmp/external.yaml
+          helm template teamguess "$C" -f "$C/ci/legacy-values.yaml" > /tmp/legacy.yaml
+      - name: Validate manifests (kubeconform)
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar -xz kubeconform
+          ./kubeconform -strict -summary -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            /tmp/single.yaml /tmp/subdomain.yaml /tmp/external.yaml /tmp/legacy.yaml

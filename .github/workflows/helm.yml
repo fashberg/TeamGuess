@@ -1,0 +1,69 @@
+# Helm chart release, in lockstep with the app: a git tag v1.2.3 publishes chart version 1.2.3 with appVersion 1.2.3
+# (= image tag 1.2.3 built by images.yml from the same tag).
+#   - Helm repository on GitHub Pages (branch gh-pages, created on the first run if missing):
+#       helm repo add teamguess https://fashberg.github.io/TeamGuess
+#     GitHub Pages must be enabled once for the gh-pages branch (Settings → Pages → Deploy from a branch → gh-pages / root).
+#   - OCI: helm install teamguess oci://ghcr.io/fashberg/charts/teamguess --version 1.2.3
+# workflow_dispatch on a tag re-publishes that version (existing GitHub releases are skipped).
+name: helm
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: github.ref_type == 'tag'
+    permissions:
+      contents: write  # GitHub release + gh-pages index
+      packages: write  # OCI chart on GHCR
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: azure/setup-helm@v4
+
+      - name: Configure git
+        run: |
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
+
+      - name: Ensure gh-pages branch
+        run: |
+          if ! git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git worktree add --orphan -b gh-pages /tmp/gh-pages
+            git -C /tmp/gh-pages commit --allow-empty -m "Helm repository"
+            git -C /tmp/gh-pages push origin gh-pages
+            git worktree remove /tmp/gh-pages
+          fi
+
+      - name: Package chart (version = tag)
+        id: pkg
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p .cr-release-packages
+          helm lint deploy/helm/teamguess --strict
+          helm package deploy/helm/teamguess --version "$VERSION" --app-version "$VERSION" -d .cr-release-packages
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to the GitHub Pages Helm repository
+        uses: helm/chart-releaser-action@v1.7.0
+        with:
+          charts_dir: deploy/helm
+          skip_packaging: true
+          skip_existing: true
+        env:
+          CR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CR_RELEASE_NAME_TEMPLATE: "helm-chart-{{ .Version }}"
+
+      - name: Push chart to GHCR (OCI)
+        run: |
+          set -euo pipefail
+          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          helm push ".cr-release-packages/teamguess-${{ steps.pkg.outputs.version }}.tgz" oci://ghcr.io/fashberg/charts

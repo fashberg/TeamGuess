@@ -1,0 +1,15 @@
+# Cluster-wide (requires cluster-admin): Let's Encrypt via HTTP-01.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata: { name: letsencrypt-prod }
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: ${ACME_EMAIL}
+    privateKeySecretRef: { name: letsencrypt-prod-account }
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: ${INGRESS_CLASS}
+            # Traefik (k3s default): routers default to HTTPS only, HTTP-01 must answer on :80. Ignored by ingress-nginx.
+            ingressTemplate: { metadata: { annotations: { traefik.ingress.kubernetes.io/router.entrypoints: web } } }

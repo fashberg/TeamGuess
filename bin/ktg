@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# kubectl for a target's TeamGuess namespace (TARGET=<target>, see deploy/targets/example.env) using the kubeconfig from .secrets/
+#   TARGET=prod bin/ktg get pods
+DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck disable=SC1091
+. "$DIR/../deploy/targets/load.sh"
+export KUBECONFIG="${KUBECONFIG:-$SECRETS_DIR/$KUBECONFIG_FILE}"
+[ -r "$KUBECONFIG" ] || { echo "kubeconfig missing: $KUBECONFIG (fetch it from the server via scp)" >&2; exit 1; }
+exec "$DIR/kubectl" "$@"

@@ -1,0 +1,44 @@
+{{- $cm := .Values.ingress.certManager }}
+{{- if and .Values.ingress.enabled $cm.createIssuer }}
+# Namespace-scoped Let's Encrypt Issuer (ACME HTTP-01 through this ingress class)
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ $cm.issuerName }}
+  labels:
+    {{- include "teamguess.labels" (list . "web") | nindent 4 }}
+spec:
+  acme:
+    server: {{ $cm.acmeServer }}
+    email: {{ required "ingress.certManager.acmeEmail is required with createIssuer" $cm.acmeEmail }}
+    privateKeySecretRef:
+      name: {{ $cm.issuerName }}
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: {{ .Values.ingress.className }}
+            # Traefik: routers default to HTTPS only, HTTP-01 must answer on :80. Ignored by ingress-nginx.
+            ingressTemplate:
+              metadata:
+                annotations:
+                  traefik.ingress.kubernetes.io/router.entrypoints: web
+{{- end }}
+{{- $wc := .Values.ingress.wildcardCertificate }}
+{{- if and .Values.ingress.enabled .Values.config.baseDomain .Values.ingress.tls.enabled $wc.create }}
+---
+# Subdomain mode: wildcard certificate for the landing page, admin.<base> and all tenant hosts. Needs DNS-01.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "teamguess.fullname" . }}-wildcard
+  labels:
+    {{- include "teamguess.labels" (list . "web") | nindent 4 }}
+spec:
+  secretName: {{ include "teamguess.tlsSecret" . }}
+  dnsNames:
+    - {{ .Values.config.baseDomain | quote }}
+    - {{ printf "*.%s" .Values.config.baseDomain | quote }}
+  issuerRef:
+    name: {{ required "ingress.wildcardCertificate.issuerName (DNS-01 issuer) is required in subdomain mode" $wc.issuerName }}
+    kind: {{ $wc.issuerKind }}
+{{- end }}

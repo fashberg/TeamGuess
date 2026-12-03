@@ -1,0 +1,228 @@
+# TeamGuess Helm chart – default values.
+# Docs: docs/DEPLOY.md (single-host and subdomain examples, upgrades, backup/restore, migrating from deploy/k8s).
+
+nameOverride: ""
+# Release "teamguess" → resources teamguess-api, teamguess-web, teamguess-postgres, …
+fullnameOverride: ""
+
+# Resource names and selectors of the old plain manifests (deploy/k8s): StatefulSet "postgres", Deployment "redis",
+# PVC "redis-data", ConfigMap "postgres-init" and "app: <name>" selectors. Together with fullnameOverride: teamguess
+# this lets Helm adopt an existing deploy/k8s installation in place, keeping its volumes and secrets
+# (docs/DEPLOY.md "Migrating from deploy/k8s"). Selectors are immutable – never toggle this on a running release.
+legacyManifests: false
+
+# --- Application configuration (API ConfigMap) -------------------------------------------------------------------
+config:
+  # Frontend origin used in mails and links. Default: https://<ingress.host> (single mode) or https://<baseDomain>.
+  publicUrl: ""
+  # Subdomain mode: <baseDomain> = landing page, admin.<baseDomain> = platform console, <slug>.<baseDomain> = tenants.
+  # Needs wildcard DNS and a wildcard certificate (ingress.wildcardCertificate). Empty = single-host mode.
+  baseDomain: ""
+  # Single-host mode: slug of the instance's tenant – /login goes straight to its sign-in.
+  tenant: ""
+  # Demo tenants created and filled on start, "slug:edition[:dataset]", e.g. "demo:company,familydemo:family".
+  demoTenants: ""
+  # Legal notice on the product website: lines separated by "|" (e.g. "Jane Doe|Main Street 1|12345 City").
+  imprint: ""
+  imprintEmail: ""
+  # Comma-separated emails that become platform super admins on login.
+  superAdminEmails: ""
+  # all | api | worker
+  role: all
+  logLevel: info
+  # system_logs retention (log viewer): non-critical rows / critical audit events
+  logRetentionDays: 30
+  auditRetentionDays: 365
+  # Outgoing mail (login codes, password resets, chat digests). Without host nothing is sent.
+  smtp:
+    host: ""
+    port: 587
+    user: ""
+    # Stored in the chart secret; or use smtp.existingSecret (key SMTP_PASSWORD).
+    password: ""
+    existingSecret: ""
+    from: ""          # e.g. "TeamGuess <noreply@example.com>"
+    tls: starttls     # starttls | tls (implicit, port 465) | none
+  # Microsoft Entra ID (SSO + directory sync). Secret in the chart secret or entra.existingSecret (key ENTRA_CLIENT_SECRET).
+  entra:
+    clientId: ""
+    clientSecret: ""
+    existingSecret: ""
+  # Further plain environment variables for the API (e.g. TENANT_IMPORT_MAX_MB, SIGNUP_NOTIFY_EMAIL, LOG_PERSIST).
+  env: {}
+
+# --- Secrets ---------------------------------------------------------------------------------------------------
+secrets:
+  # Use your own Secret with the keys ENCRYPTION_KEY and – with the bundled Postgres – DB_PASSWORD, APP_DB_PASSWORD.
+  # Empty = the chart creates "<fullname>-secrets" once and keeps its values on every upgrade (lookup) and on
+  # uninstall (resource-policy: keep).
+  existingSecret: ""
+  # Only used when the chart creates the secret for the first time; existing values are never rotated.
+  # ENCRYPTION_KEY encrypts API keys/secrets in the database – back it up, losing it makes them unreadable.
+  encryptionKey: ""    # base64 of 32 random bytes (openssl rand -base64 32); empty = generated
+  dbPassword: ""       # owner role "teamguess"; empty = generated
+  appDbPassword: ""    # app role "teamguess_app" (row-level security); empty = generated
+
+# Pull secrets for private registries (e.g. [{name: my-registry}]).
+imagePullSecrets: []
+# Or let the chart create a docker-registry secret "<fullname>-registry" and use it.
+registryCredentials:
+  registry: ""
+  username: ""
+  password: ""
+
+# --- API (Go) --------------------------------------------------------------------------------------------------
+api:
+  image:
+    repository: ghcr.io/fashberg/teamguess-api
+    tag: ""            # default: chart appVersion
+    pullPolicy: ""     # default: Always for "latest", else IfNotPresent
+  replicas: 1
+  # Zero downtime: the new pod starts first and the old one stops once the new one is ready (/readyz).
+  # Migrations are backward compatible, the old pod briefly runs against the new schema.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { memory: 1Gi }   # the local face models need ~400 MB while loaded
+  # Distroless image: no preStop hook – after SIGTERM the server waits ~5 s (not ready) and then drains (max. 20 s).
+  terminationGracePeriodSeconds: 30
+  readinessProbe: { httpGet: { path: /readyz, port: http }, periodSeconds: 5, failureThreshold: 2 }
+  livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 20, initialDelaySeconds: 30 }
+  podSecurityContext: { fsGroup: 65532 }   # lets the distroless "nonroot" user write to the media volume
+  securityContext: {}
+  # Photos/uploads. ReadWriteOnce is fine for one replica (the rolling update runs both pods on one node briefly
+  # with local-path/hostPath; use ReadWriteMany for multi-node clusters with network storage).
+  persistence:
+    enabled: true
+    existingClaim: ""
+    size: 10Gi
+    storageClass: ""   # empty = cluster default
+    accessModes: [ReadWriteOnce]
+  extraEnv: []         # list of EnvVar
+  extraEnvFrom: []     # list of EnvFromSource
+  extraVolumes: []
+  extraVolumeMounts: []
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  service:
+    port: 8080
+
+# --- Web (Next.js) ---------------------------------------------------------------------------------------------
+web:
+  image:
+    repository: ghcr.io/fashberg/teamguess-web
+    tag: ""
+    pullPolicy: ""
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { memory: 512Mi }
+  terminationGracePeriodSeconds: 30
+  # Next.js exits immediately on SIGTERM → wait until the pod is removed from the endpoints
+  preStopSleepSeconds: 5
+  readinessProbe: { httpGet: { path: /login, port: http }, periodSeconds: 5 }
+  livenessProbe: { httpGet: { path: /login, port: http }, periodSeconds: 20, initialDelaySeconds: 30 }
+  podSecurityContext: {}
+  securityContext: {}
+  # API upstream of the web container's same-origin /api proxy; default: the API service of this release
+  apiUrl: ""
+  extraEnv: []
+  extraEnvFrom: []
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  service:
+    port: 1337
+
+# --- Ingress ---------------------------------------------------------------------------------------------------
+# /api, /ws and /.well-known/oauth-* go straight to the API, everything else to the web app.
+ingress:
+  enabled: true
+  className: traefik     # traefik (k3s default) or nginx
+  # Single-host mode: the public host name. Subdomain mode uses config.baseDomain instead.
+  host: teamguess.example.com
+  # Extra annotations. ingress-nginx timeouts/body size are always set (ignored by Traefik).
+  annotations: {}
+  tls:
+    enabled: true
+    # Default: <fullname>-tls (single mode) / <fullname>-wildcard-tls (subdomain mode)
+    secretName: ""
+  # cert-manager for the single-host certificate (annotation on the ingress, HTTP-01).
+  certManager:
+    enabled: true
+    issuerName: letsencrypt-prod
+    issuerKind: Issuer       # Issuer (namespace) or ClusterIssuer
+    # Create a namespace Issuer (ACME HTTP-01 via this ingress class) named issuerName.
+    createIssuer: false
+    acmeEmail: ""
+    acmeServer: https://acme-v02.api.letsencrypt.org/directory
+  # Subdomain mode: a cert-manager Certificate for <baseDomain> and *.<baseDomain>. Wildcards need a DNS-01 issuer
+  # (create it yourself, e.g. with your DNS provider's solver).
+  wildcardCertificate:
+    create: true
+    issuerName: ""           # required in subdomain mode when create is true
+    issuerKind: Issuer
+  # Second ingress for /api/admin/tenants (tenant backup/restore uploads up to TENANT_IMPORT_MAX_MB, unbuffered)
+  tenantTransfer:
+    enabled: true
+
+# --- Bundled Postgres (single instance StatefulSet) ------------------------------------------------------------
+postgresql:
+  enabled: true
+  image:
+    repository: postgres
+    tag: 16-alpine
+    pullPolicy: IfNotPresent
+  persistence:
+    size: 10Gi
+    storageClass: ""
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 1Gi }
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# External Postgres (postgresql.enabled: false). Two roles are needed: the owner (migrations, platform jobs) and
+# a non-owner app role so row-level security applies, e.g.
+#   CREATE ROLE teamguess_app LOGIN PASSWORD '…'; GRANT CONNECT ON DATABASE teamguess TO teamguess_app;
+externalDatabase:
+  url: ""          # owner role, e.g. postgres://teamguess:…@db:5432/teamguess?sslmode=require
+  appUrl: ""       # app role, e.g. postgres://teamguess_app:…@db:5432/teamguess?sslmode=require
+  # Or a Secret with the keys DATABASE_URL and DATABASE_APP_URL
+  existingSecret: ""
+
+# --- Bundled Redis (sessions, leaderboards, realtime) ----------------------------------------------------------
+redis:
+  enabled: true
+  image:
+    repository: redis
+    tag: 7-alpine
+    pullPolicy: IfNotPresent
+  # Sessions survive restarts; leaderboards are rebuilt from Postgres if needed
+  args: ["--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
+  persistence:
+    enabled: true
+    size: 1Gi
+    storageClass: ""
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { memory: 320Mi }
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# External Redis (redis.enabled: false)
+externalRedis:
+  url: ""          # e.g. redis://:password@redis:6379/0
+  existingSecret: ""   # Secret with the key REDIS_URL (instead of url)

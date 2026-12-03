@@ -1,0 +1,174 @@
+{{- $secret := include "teamguess.secretName" . }}
+{{- $name := include "teamguess.componentName" (list . "api") }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "teamguess.labels" (list . "api") | nindent 4 }}
+spec:
+  selector:
+    {{- include "teamguess.selectorLabels" (list . "api") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.api.service.port }}
+      targetPort: http
+{{- if and .Values.api.persistence.enabled (not .Values.api.persistence.existingClaim) }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "teamguess.mediaClaim" . }}
+  labels:
+    {{- include "teamguess.labels" (list . "api") | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    {{- toYaml .Values.api.persistence.accessModes | nindent 4 }}
+  {{- with .Values.api.persistence.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.api.persistence.size }}
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "teamguess.labels" (list . "api") | nindent 4 }}
+spec:
+  replicas: {{ .Values.api.replicas }}
+  strategy:
+    {{- toYaml .Values.api.strategy | nindent 4 }}
+  selector:
+    matchLabels:
+      {{- include "teamguess.selectorLabels" (list . "api") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "teamguess.labels" (list . "api") | nindent 8 }}
+        {{- with .Values.api.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- with .Values.api.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with include "teamguess.imagePullSecrets" . }}
+      {{- . | nindent 6 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ .Values.api.terminationGracePeriodSeconds }}
+      {{- with .Values.api.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: api
+          {{- include "teamguess.image" (list . .Values.api.image) | nindent 10 }}
+          {{- with .Values.api.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "teamguess.configName" . }}
+            {{- with .Values.api.extraEnvFrom }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          env:
+            - name: ENCRYPTION_KEY
+              valueFrom: { secretKeyRef: { name: {{ $secret | quote }}, key: ENCRYPTION_KEY } }
+            {{- if .Values.postgresql.enabled }}
+            # Generated passwords are alphanumeric; with your own secret keep them URL-safe
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ $secret | quote }}, key: DB_PASSWORD } }
+            - name: APP_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ $secret | quote }}, key: APP_DB_PASSWORD } }
+            - name: DATABASE_URL
+              value: {{ printf "postgres://teamguess:$(DB_PASSWORD)@%s:5432/teamguess?sslmode=disable" (include "teamguess.postgresHost" .) | quote }}
+            - name: DATABASE_APP_URL
+              value: {{ printf "postgres://teamguess_app:$(APP_DB_PASSWORD)@%s:5432/teamguess?sslmode=disable" (include "teamguess.postgresHost" .) | quote }}
+            {{- else if .Values.externalDatabase.existingSecret }}
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: {{ .Values.externalDatabase.existingSecret | quote }}, key: DATABASE_URL } }
+            - name: DATABASE_APP_URL
+              valueFrom: { secretKeyRef: { name: {{ .Values.externalDatabase.existingSecret | quote }}, key: DATABASE_APP_URL } }
+            {{- else if .Values.secrets.existingSecret }}
+            - name: DATABASE_URL
+              value: {{ required "externalDatabase.url is required when postgresql.enabled=false" .Values.externalDatabase.url | quote }}
+            - name: DATABASE_APP_URL
+              value: {{ required "externalDatabase.appUrl is required when postgresql.enabled=false" .Values.externalDatabase.appUrl | quote }}
+            {{- else }}
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: {{ $secret | quote }}, key: DATABASE_URL } }
+            - name: DATABASE_APP_URL
+              valueFrom: { secretKeyRef: { name: {{ $secret | quote }}, key: DATABASE_APP_URL } }
+            {{- end }}
+            {{- include "teamguess.redisEnv" . | nindent 12 }}
+            {{- if .Values.config.smtp.existingSecret }}
+            - name: SMTP_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ .Values.config.smtp.existingSecret | quote }}, key: SMTP_PASSWORD } }
+            {{- else if and .Values.config.smtp.password (not .Values.secrets.existingSecret) }}
+            - name: SMTP_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ $secret | quote }}, key: SMTP_PASSWORD } }
+            {{- end }}
+            {{- if .Values.config.entra.existingSecret }}
+            - name: ENTRA_CLIENT_SECRET
+              valueFrom: { secretKeyRef: { name: {{ .Values.config.entra.existingSecret | quote }}, key: ENTRA_CLIENT_SECRET } }
+            {{- else if and .Values.config.entra.clientSecret (not .Values.secrets.existingSecret) }}
+            - name: ENTRA_CLIENT_SECRET
+              valueFrom: { secretKeyRef: { name: {{ $secret | quote }}, key: ENTRA_CLIENT_SECRET } }
+            {{- end }}
+            {{- with .Values.api.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+          # /readyz checks Postgres + Redis and returns 503 once shutdown has begun; /healthz has no dependencies
+          {{- with .Values.api.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.api.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.api.resources | nindent 12 }}
+          volumeMounts:
+            - name: media
+              mountPath: /data/media
+            {{- with .Values.api.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+      volumes:
+        - name: media
+          {{- if .Values.api.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "teamguess.mediaClaim" . }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- with .Values.api.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.api.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.api.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.api.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

@@ -1,0 +1,34 @@
+# Local infrastructure for TeamGuess (photos are stored locally in backend/data/media). Host ports deliberately non-standard (5432/6379 are often taken).
+name: teamguess
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: teamguess
+      POSTGRES_PASSWORD: teamguess
+      POSTGRES_DB: teamguess
+    ports: ["55432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres-init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U teamguess"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports: ["56380:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+
+  # Local mail catcher for login codes/password resets: SMTP localhost:1025, web UI/API http://localhost:8025
+  # Backend: SMTP_HOST=localhost SMTP_PORT=1025 SMTP_TLS=none SMTP_FROM="TeamGuess <noreply@teamguess.local>"
+  mailpit:
+    image: axllent/mailpit:v1.32
+    ports: ["1025:1025", "8025:8025"]
+
+volumes:
+  pgdata:

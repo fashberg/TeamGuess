@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: teamguess-api-config, namespace: ${NS} }
+data:
+  HTTP_ADDR: ":8080"
+  PUBLIC_URL: "https://${HOST}"
+  BASE_DOMAIN: "${BASE_DOMAIN}" # set = subdomain mode (<base> landing, admin.<base>, <slug>.<base>); empty = single mode
+  TENANT: "${TENANT}" # single mode: slug of the instance's tenant (/login goes straight to its sign-in)
+  DEMO_TENANTS: "${DEMO_TENANTS}" # slug:edition[:dataset], e.g. "demo:company,familydemo:family,hillcrest:company:paper,pickleton:family:toon" – demo tenants created + filled on start
+  IMPRINT: "${IMPRINT}" # legal notice on the product website, lines separated by "|" (e.g. "Jane Doe|Main Street 1|12345 City"); empty = no imprint block
+  IMPRINT_EMAIL: "${IMPRINT_EMAIL}" # contact email shown in the legal notice (optional)
+  REDIS_URL: "redis://redis:6379/0"
+  STORAGE_DIR: "/data/media"   # photos/images on the local PersistentVolume
+  DEV_AUTH: "false"
+  ROLE: "all"
+  LOG_LEVEL: "info"
+  LOG_RETENTION_DAYS: "30"     # system_logs (log viewer): non-critical rows
+  AUDIT_RETENTION_DAYS: "365"  # system_logs: critical audit events (deletions, tenant/role/secret changes, super admin logins)
+---
+apiVersion: v1
+kind: Service
+metadata: { name: teamguess-api, namespace: ${NS} }
+spec:
+  selector: { app: teamguess-api }
+  ports: [{ port: 8080 }]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: teamguess-media, namespace: ${NS} }
+spec:
+  accessModes: [ReadWriteOnce]
+  ${STORAGE_CLASS_LINE}
+  resources: { requests: { storage: ${MEDIA_SIZE} } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: teamguess-api, namespace: ${NS} }
+spec:
+  replicas: 1
+  # Zero downtime: the new pod starts first (surge); the old one stops once the new one is ready (/readyz).
+  # The media volume is RWO (hostpath, single-node k3s): RWO applies per node, both pods run on the same
+  # node and may mount it together briefly. Jobs do not run twice (Postgres queue with dedupe_key
+  # and FOR UPDATE SKIP LOCKED). Migrations must be backward compatible (the old pod keeps running briefly).
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: teamguess-api } }
+  template:
+    metadata: { labels: { app: teamguess-api } }
+    spec:
+      ${IMAGE_PULL_SECRETS}
+      containers:
+        - name: api
+          image: ${API_IMAGE}
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef: { name: teamguess-api-config }
+            - secretRef: { name: teamguess-api-env }
+          ports: [{ containerPort: 8080 }]
+          # /readyz checks Postgres + Redis and returns 503 once shutdown has begun
+          readinessProbe: { httpGet: { path: /readyz, port: 8080 }, periodSeconds: 5, failureThreshold: 2 }
+          livenessProbe: { httpGet: { path: /healthz, port: 8080 }, periodSeconds: 20, initialDelaySeconds: 30 }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { memory: 1Gi } } # 1Gi: the local face models need ~400 MB while loaded
+          volumeMounts: [{ name: media, mountPath: /data/media }]
+      # Distroless image without shell/sleep → no preStop hook: after SIGTERM the server itself waits ~5 s
+      # (not ready, endpoints get removed) and then finishes in-flight requests (max. 20 s).
+      terminationGracePeriodSeconds: 30
+      securityContext: { fsGroup: 65532 }   # lets distroless "nonroot" write to the volume
+      volumes:
+        - name: media
+          persistentVolumeClaim: { claimName: teamguess-media }

@@ -1,0 +1,1297 @@
+{
+ "generated": "2026-11-11",
+ "npm": [
+  {
+   "name": "@babel/code-frame",
+   "version": "7.29.7",
+   "license": "MIT",
+   "url": "https://babel.dev/docs/en/next/babel-code-frame"
+  },
+  {
+   "name": "@babel/generator",
+   "version": "7.29.8",
+   "license": "MIT",
+   "url": "https://babel.dev/docs/en/next/babel-generator"
+  },
+  {
+   "name": "@babel/helper-globals",
+   "version": "7.29.7",
+   "license": "MIT",
+   "url": "https://github.com/babel/babel#readme"
+  },
+  {
+   "name": "@babel/helper-module-imports",
+   "version": "7.29.7",
+   "license": "MIT",
+   "url": "https://babel.dev/docs/en/next/babel-helper-module-imports"
+  },
+  {
+   "name": "@babel/helper-string-parser",
+   "version": "7.29.11",
+   "license": "MIT",
+   "url": "https://babel.dev/docs/en/next/babel-helper-string-parser"
+  },
+  {
+   "name": "@babel/helper-validator-identifier",
+   "version": "7.29.7",
+   "license": "MIT",
+   "url": "https://github.com/babel/babel#readme"
+  },
+  {
+   "name": "@babel/parser",
+   "version": "7.29.11",
+   "license": "MIT",
+   "url": "https://babel.dev/docs/en/next/babel-parser"
+  },
+  {
+   "name": "@babel/runtime",
+   "version": "7.29.10",
+   "license": "MIT",
+   "url": "https://babel.dev/docs/en/next/babel-runtime"
+  },
+  {
+   "name": "@babel/template",
+   "version": "7.29.7",
+   "license": "MIT",
+   "url": "https://babel.dev/docs/en/next/babel-template"
+  },
+  {
+   "name": "@babel/traverse",
+   "version": "7.29.10",
+   "license": "MIT",
+   "url": "https://babel.dev/docs/en/next/babel-traverse"
+  },
+  {
+   "name": "@babel/types",
+   "version": "7.29.11",
+   "license": "MIT",
+   "url": "https://babel.dev/docs/en/next/babel-types"
+  },
+  {
+   "name": "@eloqnt/config",
+   "version": "0.1.1",
+   "license": "MIT",
+   "url": "https://cli.eloqnt.dev/docs/configuration"
+  },
+  {
+   "name": "@eloqnt/format-json",
+   "version": "0.1.0",
+   "license": "MIT",
+   "url": "https://cli.eloqnt.dev/docs/configuration"
+  },
+  {
+   "name": "@eloqnt/format-po",
+   "version": "0.1.1",
+   "license": "MIT",
+   "url": "https://cli.eloqnt.dev/docs/formats/po"
+  },
+  {
+   "name": "@emotion/babel-plugin",
+   "version": "11.13.5",
+   "license": "MIT",
+   "url": "https://emotion.sh"
+  },
+  {
+   "name": "@emotion/cache",
+   "version": "11.14.0",
+   "license": "MIT",
+   "url": "https://github.com/emotion-js/emotion/tree/main#readme"
+  },
+  {
+   "name": "@emotion/hash",
+   "version": "0.9.2",
+   "license": "MIT",
+   "url": "https://github.com/emotion-js/emotion/tree/main#readme"
+  },
+  {
+   "name": "@emotion/is-prop-valid",
+   "version": "1.4.0",
+   "license": "MIT",
+   "url": "https://github.com/emotion-js/emotion/tree/main#readme"
+  },
+  {
+   "name": "@emotion/memoize",
+   "version": "0.9.0",
+   "license": "MIT",
+   "url": "https://github.com/emotion-js/emotion/tree/main#readme"
+  },
+  {
+   "name": "@emotion/react",
+   "version": "11.14.0",
+   "license": "MIT",
+   "url": "https://github.com/emotion-js/emotion/tree/main#readme"
+  },
+  {
+   "name": "@emotion/serialize",
+   "version": "1.3.3",
+   "license": "MIT",
+   "url": "https://github.com/emotion-js/emotion/tree/main#readme"
+  },
+  {
+   "name": "@emotion/sheet",
+   "version": "1.4.0",
+   "license": "MIT",
+   "url": "https://github.com/emotion-js/emotion/tree/main#readme"
+  },
+  {
+   "name": "@emotion/styled",
+   "version": "11.14.1",
+   "license": "MIT",
+   "url": "https://github.com/emotion-js/emotion/tree/main#readme"
+  },
+  {
+   "name": "@emotion/unitless",
+   "version": "0.10.0",
+   "license": "MIT",
+   "url": "https://github.com/emotion-js/emotion/tree/main#readme"
+  },
+  {
+   "name": "@emotion/use-insertion-effect-with-fallbacks",
+   "version": "1.2.0",
+   "license": "MIT",
+   "url": "https://github.com/emotion-js/emotion/tree/main#readme"
+  },
+  {
+   "name": "@emotion/utils",
+   "version": "1.4.2",
+   "license": "MIT",
+   "url": "https://github.com/emotion-js/emotion/tree/main#readme"
+  },
+  {
+   "name": "@emotion/weak-memoize",
+   "version": "0.4.0",
+   "license": "MIT",
+   "url": "https://github.com/emotion-js/emotion/tree/main#readme"
+  },
+  {
+   "name": "@formatjs/fast-memoize",
+   "version": "3.1.7",
+   "license": "MIT",
+   "url": "https://github.com/formatjs/formatjs#readme"
+  },
+  {
+   "name": "@formatjs/icu-messageformat-parser",
+   "version": "3.5.22",
+   "license": "MIT",
+   "url": "https://github.com/formatjs/formatjs#readme"
+  },
+  {
+   "name": "@formatjs/icu-skeleton-parser",
+   "version": "2.1.12",
+   "license": "MIT",
+   "url": "https://github.com/formatjs/formatjs#readme"
+  },
+  {
+   "name": "@formatjs/intl-localematcher",
+   "version": "0.8.14",
+   "license": "MIT",
+   "url": "https://github.com/formatjs/formatjs#readme"
+  },
+  {
+   "name": "@img/colour",
+   "version": "1.1.0",
+   "license": "MIT",
+   "url": "https://github.com/lovell/colour#readme"
+  },
+  {
+   "name": "@img/sharp-libvips-linux-x64",
+   "version": "1.3.4",
+   "license": "LGPL-3.0-or-later",
+   "url": "https://sharp.pixelplumbing.com"
+  },
+  {
+   "name": "@img/sharp-libvips-linuxmusl-x64",
+   "version": "1.3.4",
+   "license": "LGPL-3.0-or-later",
+   "url": "https://sharp.pixelplumbing.com"
+  },
+  {
+   "name": "@img/sharp-linux-x64",
+   "version": "0.35.5",
+   "license": "Apache-2.0",
+   "url": "https://sharp.pixelplumbing.com"
+  },
+  {
+   "name": "@img/sharp-linuxmusl-x64",
+   "version": "0.35.5",
+   "license": "Apache-2.0",
+   "url": "https://sharp.pixelplumbing.com"
+  },
+  {
+   "name": "@jridgewell/gen-mapping",
+   "version": "0.3.13",
+   "license": "MIT",
+   "url": "https://github.com/jridgewell/sourcemaps/tree/main/packages/gen-mapping"
+  },
+  {
+   "name": "@jridgewell/resolve-uri",
+   "version": "3.1.2",
+   "license": "MIT",
+   "url": "https://github.com/jridgewell/resolve-uri#readme"
+  },
+  {
+   "name": "@jridgewell/sourcemap-codec",
+   "version": "1.6.0",
+   "license": "MIT",
+   "url": "https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec"
+  },
+  {
+   "name": "@jridgewell/trace-mapping",
+   "version": "0.3.31",
+   "license": "MIT",
+   "url": "https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping"
+  },
+  {
+   "name": "@mui/core-downloads-tracker",
+   "version": "6.5.0",
+   "license": "MIT",
+   "url": "https://mui.com/"
+  },
+  {
+   "name": "@mui/icons-material",
+   "version": "6.5.0",
+   "license": "MIT",
+   "url": "https://mui.com/material-ui/material-icons/"
+  },
+  {
+   "name": "@mui/material",
+   "version": "6.5.0",
+   "license": "MIT",
+   "url": "https://mui.com/material-ui/"
+  },
+  {
+   "name": "@mui/material-nextjs",
+   "version": "6.5.0",
+   "license": "MIT",
+   "url": "https://mui.com/material-ui/guides/nextjs/"
+  },
+  {
+   "name": "@mui/private-theming",
+   "version": "6.4.9",
+   "license": "MIT",
+   "url": "https://github.com/mui/material-ui/tree/master/packages/mui-private-theming"
+  },
+  {
+   "name": "@mui/styled-engine",
+   "version": "6.5.0",
+   "license": "MIT",
+   "url": "https://mui.com/system/styled/"
+  },
+  {
+   "name": "@mui/system",
+   "version": "6.5.0",
+   "license": "MIT",
+   "url": "https://mui.com/system/getting-started/"
+  },
+  {
+   "name": "@mui/types",
+   "version": "7.2.24",
+   "license": "MIT",
+   "url": "https://github.com/mui/material-ui/tree/master/packages/mui-types"
+  },
+  {
+   "name": "@mui/utils",
+   "version": "6.4.9",
+   "license": "MIT",
+   "url": "https://github.com/mui/material-ui/tree/master/packages/mui-utils"
+  },
+  {
+   "name": "@next/env",
+   "version": "15.5.28",
+   "license": "MIT",
+   "url": "https://github.com/vercel/next.js#readme"
+  },
+  {
+   "name": "@next/swc-linux-x64-gnu",
+   "version": "15.5.28",
+   "license": "MIT",
+   "url": "https://github.com/vercel/next.js#readme"
+  },
+  {
+   "name": "@next/swc-linux-x64-musl",
+   "version": "15.5.28",
+   "license": "MIT",
+   "url": "https://github.com/vercel/next.js#readme"
+  },
+  {
+   "name": "@parcel/watcher",
+   "version": "2.6.0",
+   "license": "MIT",
+   "url": "https://github.com/parcel-bundler/watcher#readme"
+  },
+  {
+   "name": "@parcel/watcher-linux-x64-glibc",
+   "version": "2.6.0",
+   "license": "MIT",
+   "url": "https://github.com/parcel-bundler/watcher#readme"
+  },
+  {
+   "name": "@parcel/watcher-linux-x64-musl",
+   "version": "2.6.0",
+   "license": "MIT",
+   "url": "https://github.com/parcel-bundler/watcher#readme"
+  },
+  {
+   "name": "@playwright/test",
+   "version": "1.55.1",
+   "license": "Apache-2.0",
+   "url": "https://playwright.dev"
+  },
+  {
+   "name": "@popperjs/core",
+   "version": "2.11.8",
+   "license": "MIT",
+   "url": "https://github.com/popperjs/popper-core#readme"
+  },
+  {
+   "name": "@reduxjs/toolkit",
+   "version": "2.9.0",
+   "license": "MIT",
+   "url": "https://redux-toolkit.js.org"
+  },
+  {
+   "name": "@schummar/icu-type-parser",
+   "version": "1.21.5",
+   "license": "MIT",
+   "url": "https://github.com/schummar/schummar-translate#readme"
+  },
+  {
+   "name": "@simplewebauthn/browser",
+   "version": "13.3.0",
+   "license": "MIT",
+   "url": "https://github.com/MasterKale/SimpleWebAuthn/tree/master/packages/browser#readme"
+  },
+  {
+   "name": "@standard-schema/spec",
+   "version": "1.1.0",
+   "license": "MIT",
+   "url": "https://standardschema.dev"
+  },
+  {
+   "name": "@standard-schema/utils",
+   "version": "0.3.0",
+   "license": "MIT",
+   "url": "https://github.com/standard-schema/standard-schema#readme"
+  },
+  {
+   "name": "@swc/core",
+   "version": "1.16.20",
+   "license": "Apache-2.0",
+   "url": "https://swc.rs"
+  },
+  {
+   "name": "@swc/core-linux-x64-gnu",
+   "version": "1.16.20",
+   "license": "Apache-2.0 AND MIT",
+   "url": "https://swc.rs"
+  },
+  {
+   "name": "@swc/core-linux-x64-musl",
+   "version": "1.16.20",
+   "license": "Apache-2.0 AND MIT",
+   "url": "https://swc.rs"
+  },
+  {
+   "name": "@swc/counter",
+   "version": "0.1.3",
+   "license": "Apache-2.0",
+   "url": "https://swc.rs"
+  },
+  {
+   "name": "@swc/helpers",
+   "version": "0.5.15",
+   "license": "Apache-2.0",
+   "url": "https://swc.rs"
+  },
+  {
+   "name": "@swc/types",
+   "version": "0.1.28",
+   "license": "Apache-2.0",
+   "url": "https://swc.rs"
+  },
+  {
+   "name": "@types/node",
+   "version": "22.18.6",
+   "license": "MIT",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node"
+  },
+  {
+   "name": "@types/parse-json",
+   "version": "4.0.2",
+   "license": "MIT",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/parse-json"
+  },
+  {
+   "name": "@types/prop-types",
+   "version": "15.7.15",
+   "license": "MIT",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/prop-types"
+  },
+  {
+   "name": "@types/react",
+   "version": "19.1.13",
+   "license": "MIT",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react"
+  },
+  {
+   "name": "@types/react-transition-group",
+   "version": "4.4.12",
+   "license": "MIT",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-transition-group"
+  },
+  {
+   "name": "@types/use-sync-external-store",
+   "version": "0.0.6",
+   "license": "MIT",
+   "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/use-sync-external-store"
+  },
+  {
+   "name": "babel-plugin-macros",
+   "version": "3.1.0",
+   "license": "MIT",
+   "url": "https://github.com/kentcdodds/babel-plugin-macros#readme"
+  },
+  {
+   "name": "callsites",
+   "version": "3.1.0",
+   "license": "MIT",
+   "url": "https://github.com/sindresorhus/callsites#readme"
+  },
+  {
+   "name": "caniuse-lite",
+   "version": "1.0.30001819",
+   "license": "CC-BY-4.0",
+   "url": "https://github.com/browserslist/caniuse-lite#readme"
+  },
+  {
+   "name": "canvas-confetti",
+   "version": "1.9.3",
+   "license": "ISC",
+   "url": "https://github.com/catdad/canvas-confetti#readme"
+  },
+  {
+   "name": "client-only",
+   "version": "0.0.1",
+   "license": "MIT",
+   "url": "https://reactjs.org/"
+  },
+  {
+   "name": "clsx",
+   "version": "2.1.1",
+   "license": "MIT",
+   "url": "https://github.com/lukeed/clsx#readme"
+  },
+  {
+   "name": "content-type",
+   "version": "2.1.0",
+   "license": "MIT",
+   "url": "https://github.com/jshttp/content-type#readme"
+  },
+  {
+   "name": "convert-source-map",
+   "version": "1.9.0",
+   "license": "MIT",
+   "url": "https://github.com/thlorenz/convert-source-map"
+  },
+  {
+   "name": "cosmiconfig",
+   "version": "7.1.0",
+   "license": "MIT",
+   "url": "https://github.com/davidtheclark/cosmiconfig#readme"
+  },
+  {
+   "name": "csstype",
+   "version": "3.2.3",
+   "license": "MIT",
+   "url": "https://github.com/frenic/csstype#readme"
+  },
+  {
+   "name": "debug",
+   "version": "4.4.3",
+   "license": "MIT",
+   "url": "https://github.com/debug-js/debug#readme"
+  },
+  {
+   "name": "detect-libc",
+   "version": "2.1.2",
+   "license": "Apache-2.0",
+   "url": "https://github.com/lovell/detect-libc#readme"
+  },
+  {
+   "name": "dom-helpers",
+   "version": "5.2.1",
+   "license": "MIT",
+   "url": "https://github.com/react-bootstrap/dom-helpers#readme"
+  },
+  {
+   "name": "error-ex",
+   "version": "1.3.4",
+   "license": "MIT",
+   "url": "https://github.com/qix-/node-error-ex#readme"
+  },
+  {
+   "name": "es-errors",
+   "version": "1.3.0",
+   "license": "MIT",
+   "url": "https://github.com/ljharb/es-errors#readme"
+  },
+  {
+   "name": "escape-string-regexp",
+   "version": "4.0.0",
+   "license": "MIT",
+   "url": "https://github.com/sindresorhus/escape-string-regexp#readme"
+  },
+  {
+   "name": "find-root",
+   "version": "1.1.0",
+   "license": "MIT",
+   "url": "https://github.com/js-n/find-root#readme"
+  },
+  {
+   "name": "function-bind",
+   "version": "1.1.2",
+   "license": "MIT",
+   "url": "https://github.com/Raynos/function-bind"
+  },
+  {
+   "name": "hasown",
+   "version": "2.0.4",
+   "license": "MIT",
+   "url": "https://github.com/inspect-js/hasOwn#readme"
+  },
+  {
+   "name": "hoist-non-react-statics",
+   "version": "3.3.2",
+   "license": "BSD-3-Clause",
+   "url": "https://github.com/mridgway/hoist-non-react-statics#readme"
+  },
+  {
+   "name": "icu-minify",
+   "version": "4.14.9",
+   "license": "MIT",
+   "url": "https://next-intl.dev"
+  },
+  {
+   "name": "immer",
+   "version": "10.2.0",
+   "license": "MIT",
+   "url": "https://github.com/immerjs/immer#readme"
+  },
+  {
+   "name": "import-fresh",
+   "version": "3.3.1",
+   "license": "MIT",
+   "url": "https://github.com/sindresorhus/import-fresh#readme"
+  },
+  {
+   "name": "intl-messageformat",
+   "version": "11.2.15",
+   "license": "BSD-3-Clause",
+   "url": "https://github.com/formatjs/formatjs"
+  },
+  {
+   "name": "is-arrayish",
+   "version": "0.2.1",
+   "license": "MIT",
+   "url": "https://github.com/qix-/node-is-arrayish#readme"
+  },
+  {
+   "name": "is-core-module",
+   "version": "2.17.0",
+   "license": "MIT",
+   "url": "https://github.com/inspect-js/is-core-module"
+  },
+  {
+   "name": "is-extglob",
+   "version": "2.1.1",
+   "license": "MIT",
+   "url": "https://github.com/jonschlinkert/is-extglob"
+  },
+  {
+   "name": "is-glob",
+   "version": "4.0.3",
+   "license": "MIT",
+   "url": "https://github.com/micromatch/is-glob"
+  },
+  {
+   "name": "js-tokens",
+   "version": "4.0.0",
+   "license": "MIT",
+   "url": "https://github.com/lydell/js-tokens#readme"
+  },
+  {
+   "name": "jsesc",
+   "version": "3.1.0",
+   "license": "MIT",
+   "url": "https://mths.be/jsesc"
+  },
+  {
+   "name": "json-parse-even-better-errors",
+   "version": "2.3.1",
+   "license": "MIT",
+   "url": "https://github.com/npm/json-parse-even-better-errors#readme"
+  },
+  {
+   "name": "lines-and-columns",
+   "version": "1.2.4",
+   "license": "MIT",
+   "url": "https://github.com/eventualbuddha/lines-and-columns#readme"
+  },
+  {
+   "name": "loose-envify",
+   "version": "1.4.0",
+   "license": "MIT",
+   "url": "https://github.com/zertosh/loose-envify"
+  },
+  {
+   "name": "ms",
+   "version": "2.1.3",
+   "license": "MIT",
+   "url": "https://github.com/vercel/ms#readme"
+  },
+  {
+   "name": "nanoid",
+   "version": "3.3.20",
+   "license": "MIT",
+   "url": "https://github.com/ai/nanoid#readme"
+  },
+  {
+   "name": "negotiator",
+   "version": "1.1.0",
+   "license": "MIT",
+   "url": "https://github.com/jshttp/negotiator#readme"
+  },
+  {
+   "name": "next",
+   "version": "15.5.28",
+   "license": "MIT",
+   "url": "https://nextjs.org"
+  },
+  {
+   "name": "next-intl",
+   "version": "4.14.9",
+   "license": "MIT",
+   "url": "https://next-intl.dev"
+  },
+  {
+   "name": "next-intl-swc-plugin-extractor",
+   "version": "4.14.9",
+   "license": "MIT",
+   "url": "https://next-intl.dev"
+  },
+  {
+   "name": "node-addon-api",
+   "version": "7.1.1",
+   "license": "MIT",
+   "url": "https://github.com/nodejs/node-addon-api"
+  },
+  {
+   "name": "object-assign",
+   "version": "4.1.1",
+   "license": "MIT",
+   "url": "https://github.com/sindresorhus/object-assign#readme"
+  },
+  {
+   "name": "parent-module",
+   "version": "1.0.1",
+   "license": "MIT",
+   "url": "https://github.com/sindresorhus/parent-module#readme"
+  },
+  {
+   "name": "parse-json",
+   "version": "5.2.0",
+   "license": "MIT",
+   "url": "https://github.com/sindresorhus/parse-json#readme"
+  },
+  {
+   "name": "path-parse",
+   "version": "1.0.7",
+   "license": "MIT",
+   "url": "https://github.com/jbgutierrez/path-parse#readme"
+  },
+  {
+   "name": "path-type",
+   "version": "4.0.0",
+   "license": "MIT",
+   "url": "https://github.com/sindresorhus/path-type#readme"
+  },
+  {
+   "name": "picocolors",
+   "version": "1.1.1",
+   "license": "ISC",
+   "url": "https://github.com/alexeyraspopov/picocolors#readme"
+  },
+  {
+   "name": "picomatch",
+   "version": "4.0.7",
+   "license": "MIT",
+   "url": "https://github.com/micromatch/picomatch"
+  },
+  {
+   "name": "playwright",
+   "version": "1.55.1",
+   "license": "Apache-2.0",
+   "url": "https://playwright.dev"
+  },
+  {
+   "name": "playwright-core",
+   "version": "1.55.1",
+   "license": "Apache-2.0",
+   "url": "https://playwright.dev"
+  },
+  {
+   "name": "po-parser",
+   "version": "2.2.0",
+   "license": "MIT",
+   "url": "https://github.com/amannn/po-parser"
+  },
+  {
+   "name": "postcss",
+   "version": "8.5.31",
+   "license": "MIT",
+   "url": "https://postcss.org/"
+  },
+  {
+   "name": "prop-types",
+   "version": "15.8.1",
+   "license": "MIT",
+   "url": "https://facebook.github.io/react/"
+  },
+  {
+   "name": "react",
+   "version": "19.1.10",
+   "license": "MIT",
+   "url": "https://react.dev/"
+  },
+  {
+   "name": "react-dom",
+   "version": "19.1.10",
+   "license": "MIT",
+   "url": "https://react.dev/"
+  },
+  {
+   "name": "react-is",
+   "version": "16.13.1",
+   "license": "MIT",
+   "url": "https://react.dev/"
+  },
+  {
+   "name": "react-is",
+   "version": "19.3.1",
+   "license": "MIT",
+   "url": "https://react.dev/"
+  },
+  {
+   "name": "react-redux",
+   "version": "9.2.0",
+   "license": "MIT",
+   "url": "https://github.com/reduxjs/react-redux"
+  },
+  {
+   "name": "react-transition-group",
+   "version": "4.4.5",
+   "license": "BSD-3-Clause",
+   "url": "https://github.com/reactjs/react-transition-group#readme"
+  },
+  {
+   "name": "redux",
+   "version": "5.0.1",
+   "license": "MIT",
+   "url": "http://redux.js.org"
+  },
+  {
+   "name": "redux-thunk",
+   "version": "3.1.0",
+   "license": "MIT",
+   "url": "https://github.com/reduxjs/redux-thunk"
+  },
+  {
+   "name": "reselect",
+   "version": "5.3.0",
+   "license": "MIT",
+   "url": "https://github.com/reduxjs/reselect#readme"
+  },
+  {
+   "name": "resolve",
+   "version": "1.22.13",
+   "license": "MIT",
+   "url": "https://github.com/browserify/resolve#readme"
+  },
+  {
+   "name": "resolve-from",
+   "version": "4.0.0",
+   "license": "MIT",
+   "url": "https://github.com/sindresorhus/resolve-from#readme"
+  },
+  {
+   "name": "scheduler",
+   "version": "0.26.0",
+   "license": "MIT",
+   "url": "https://react.dev/"
+  },
+  {
+   "name": "semver",
+   "version": "7.8.5",
+   "license": "ISC",
+   "url": "https://github.com/npm/node-semver#readme"
+  },
+  {
+   "name": "sharp",
+   "version": "0.35.5",
+   "license": "Apache-2.0",
+   "url": "https://sharp.pixelplumbing.com"
+  },
+  {
+   "name": "source-map",
+   "version": "0.5.7",
+   "license": "BSD-3-Clause",
+   "url": "https://github.com/mozilla/source-map"
+  },
+  {
+   "name": "source-map-js",
+   "version": "1.2.2",
+   "license": "BSD-3-Clause",
+   "url": "https://github.com/7rulnik/source-map-js"
+  },
+  {
+   "name": "styled-jsx",
+   "version": "5.1.6",
+   "license": "MIT",
+   "url": "https://github.com/vercel/styled-jsx#readme"
+  },
+  {
+   "name": "stylis",
+   "version": "4.2.0",
+   "license": "MIT",
+   "url": "https://github.com/thysultan/stylis.js"
+  },
+  {
+   "name": "supports-preserve-symlinks-flag",
+   "version": "1.0.0",
+   "license": "MIT",
+   "url": "https://github.com/inspect-js/node-supports-preserve-symlinks-flag#readme"
+  },
+  {
+   "name": "tslib",
+   "version": "2.8.1",
+   "license": "0BSD",
+   "url": "https://www.typescriptlang.org/"
+  },
+  {
+   "name": "undici-types",
+   "version": "6.21.0",
+   "license": "MIT",
+   "url": "https://undici.nodejs.org"
+  },
+  {
+   "name": "use-intl",
+   "version": "4.14.9",
+   "license": "MIT",
+   "url": "https://next-intl.dev"
+  },
+  {
+   "name": "use-sync-external-store",
+   "version": "1.7.0",
+   "license": "MIT",
+   "url": "https://github.com/react/react#readme"
+  },
+  {
+   "name": "yaml",
+   "version": "1.10.3",
+   "license": "ISC",
+   "url": "https://eemeli.org/yaml/v1/"
+  }
+ ],
+ "go": [
+  {
+   "name": "ONNX Runtime (libonnxruntime.so)",
+   "version": "1.31.0",
+   "license": "MIT",
+   "url": "https://github.com/microsoft/onnxruntime"
+  },
+  {
+   "name": "OpenCV Zoo YuNet face detector (face_detection_yunet_2023mar)",
+   "version": "2023mar",
+   "license": "MIT",
+   "url": "https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet"
+  },
+  {
+   "name": "dima806/fairface_age_image_detection (ViT model, int8 ONNX export)",
+   "version": "4e02ab8",
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/dima806/fairface_age_image_detection"
+  },
+  {
+   "name": "dima806/fairface_gender_image_detection (ViT model, int8 ONNX export)",
+   "version": "a8e129d",
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/dima806/fairface_gender_image_detection"
+  },
+  {
+   "name": "github.com/SherClockHolmes/webpush-go",
+   "version": "v1.4.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/SherClockHolmes/webpush-go"
+  },
+  {
+   "name": "github.com/anthropics/anthropic-sdk-go",
+   "version": "v1.84.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/anthropics/anthropic-sdk-go"
+  },
+  {
+   "name": "github.com/bahlo/generic-list-go",
+   "version": "v0.2.0",
+   "license": "BSD-3-Clause",
+   "url": "https://pkg.go.dev/github.com/bahlo/generic-list-go"
+  },
+  {
+   "name": "github.com/buger/jsonparser",
+   "version": "v1.1.2",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/buger/jsonparser"
+  },
+  {
+   "name": "github.com/cespare/xxhash/v2",
+   "version": "v2.3.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/cespare/xxhash/v2"
+  },
+  {
+   "name": "github.com/coder/websocket",
+   "version": "v1.8.15",
+   "license": "ISC",
+   "url": "https://pkg.go.dev/github.com/coder/websocket"
+  },
+  {
+   "name": "github.com/coreos/go-oidc/v3",
+   "version": "v3.21.0",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/github.com/coreos/go-oidc/v3"
+  },
+  {
+   "name": "github.com/dlclark/regexp2",
+   "version": "v1.12.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/dlclark/regexp2"
+  },
+  {
+   "name": "github.com/fxamacker/cbor/v2",
+   "version": "v2.9.4",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/fxamacker/cbor/v2"
+  },
+  {
+   "name": "github.com/go-chi/chi/v5",
+   "version": "v5.5.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/go-chi/chi/v5"
+  },
+  {
+   "name": "github.com/go-jose/go-jose/v4",
+   "version": "v4.1.4",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/github.com/go-jose/go-jose/v4"
+  },
+  {
+   "name": "github.com/go-logr/logr",
+   "version": "v1.4.4",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/github.com/go-logr/logr"
+  },
+  {
+   "name": "github.com/go-logr/stdr",
+   "version": "v1.2.2",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/github.com/go-logr/stdr"
+  },
+  {
+   "name": "github.com/go-viper/mapstructure/v2",
+   "version": "v2.5.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/go-viper/mapstructure/v2"
+  },
+  {
+   "name": "github.com/go-webauthn/webauthn",
+   "version": "v0.18.2",
+   "license": "BSD-3-Clause",
+   "url": "https://pkg.go.dev/github.com/go-webauthn/webauthn"
+  },
+  {
+   "name": "github.com/go-webauthn/x",
+   "version": "v0.3.1",
+   "license": "BSD-3-Clause",
+   "url": "https://pkg.go.dev/github.com/go-webauthn/x"
+  },
+  {
+   "name": "github.com/golang-jwt/jwt/v5",
+   "version": "v5.3.1",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/golang-jwt/jwt/v5"
+  },
+  {
+   "name": "github.com/google/go-tpm",
+   "version": "v0.9.8",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/github.com/google/go-tpm"
+  },
+  {
+   "name": "github.com/google/uuid",
+   "version": "v1.6.0",
+   "license": "BSD-3-Clause",
+   "url": "https://pkg.go.dev/github.com/google/uuid"
+  },
+  {
+   "name": "github.com/invopop/jsonschema",
+   "version": "v0.14.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/invopop/jsonschema"
+  },
+  {
+   "name": "github.com/jackc/pgpassfile",
+   "version": "v1.0.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/jackc/pgpassfile"
+  },
+  {
+   "name": "github.com/jackc/pgservicefile",
+   "version": "v0.0.0-20240606120523-5a60cdf6a761",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/jackc/pgservicefile"
+  },
+  {
+   "name": "github.com/jackc/pgx/v5",
+   "version": "v5.11.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/jackc/pgx/v5"
+  },
+  {
+   "name": "github.com/jackc/puddle/v2",
+   "version": "v2.2.3",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/jackc/puddle/v2"
+  },
+  {
+   "name": "github.com/mfridman/interpolate",
+   "version": "v0.0.2",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/mfridman/interpolate"
+  },
+  {
+   "name": "github.com/pb33f/ordered-map/v2",
+   "version": "v2.3.1",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/github.com/pb33f/ordered-map/v2"
+  },
+  {
+   "name": "github.com/philhofer/fwd",
+   "version": "v1.2.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/philhofer/fwd"
+  },
+  {
+   "name": "github.com/pressly/goose/v3",
+   "version": "v3.29.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/pressly/goose/v3"
+  },
+  {
+   "name": "github.com/redis/go-redis/v9",
+   "version": "v9.23.0",
+   "license": "BSD-2-Clause",
+   "url": "https://pkg.go.dev/github.com/redis/go-redis/v9"
+  },
+  {
+   "name": "github.com/richardlehane/mscfb",
+   "version": "v1.0.8",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/github.com/richardlehane/mscfb"
+  },
+  {
+   "name": "github.com/richardlehane/msoleps",
+   "version": "v1.0.6",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/github.com/richardlehane/msoleps"
+  },
+  {
+   "name": "github.com/sethvargo/go-retry",
+   "version": "v0.5.0",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/github.com/sethvargo/go-retry"
+  },
+  {
+   "name": "github.com/skip2/go-qrcode",
+   "version": "v0.0.0-20200617195104-da1b6568686e",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/skip2/go-qrcode"
+  },
+  {
+   "name": "github.com/standard-webhooks/standard-webhooks/libraries",
+   "version": "v0.0.1",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/standard-webhooks/standard-webhooks/libraries"
+  },
+  {
+   "name": "github.com/tidwall/gjson",
+   "version": "v1.18.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/tidwall/gjson"
+  },
+  {
+   "name": "github.com/tidwall/match",
+   "version": "v1.1.1",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/tidwall/match"
+  },
+  {
+   "name": "github.com/tidwall/pretty",
+   "version": "v1.2.1",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/tidwall/pretty"
+  },
+  {
+   "name": "github.com/tidwall/sjson",
+   "version": "v1.2.5",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/tidwall/sjson"
+  },
+  {
+   "name": "github.com/tiendc/go-deepcopy",
+   "version": "v1.7.2",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/tiendc/go-deepcopy"
+  },
+  {
+   "name": "github.com/tinylib/msgp",
+   "version": "v1.6.4",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/tinylib/msgp"
+  },
+  {
+   "name": "github.com/trustelem/zxcvbn",
+   "version": "v1.0.1",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/trustelem/zxcvbn"
+  },
+  {
+   "name": "github.com/x448/float16",
+   "version": "v0.8.4",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/x448/float16"
+  },
+  {
+   "name": "github.com/xuri/efp",
+   "version": "v0.0.2",
+   "license": "BSD-3-Clause",
+   "url": "https://pkg.go.dev/github.com/xuri/efp"
+  },
+  {
+   "name": "github.com/xuri/excelize/v2",
+   "version": "v2.11.1-0.20261003002531-6258dcebc4e2",
+   "license": "BSD-3-Clause",
+   "url": "https://pkg.go.dev/github.com/xuri/excelize/v2"
+  },
+  {
+   "name": "github.com/xuri/nfp",
+   "version": "v0.0.2-0.20250530014748-2ddeb826f9a9",
+   "license": "BSD-3-Clause",
+   "url": "https://pkg.go.dev/github.com/xuri/nfp"
+  },
+  {
+   "name": "github.com/yalue/onnxruntime_go",
+   "version": "v1.38.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/github.com/yalue/onnxruntime_go"
+  },
+  {
+   "name": "go.opentelemetry.io/auto/sdk",
+   "version": "v1.2.1",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/go.opentelemetry.io/auto/sdk"
+  },
+  {
+   "name": "go.opentelemetry.io/otel",
+   "version": "v1.47.0",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/go.opentelemetry.io/otel"
+  },
+  {
+   "name": "go.opentelemetry.io/otel/log",
+   "version": "v1.47.0",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/go.opentelemetry.io/otel/log"
+  },
+  {
+   "name": "go.opentelemetry.io/otel/metric",
+   "version": "v1.47.0",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/go.opentelemetry.io/otel/metric"
+  },
+  {
+   "name": "go.opentelemetry.io/otel/trace",
+   "version": "v1.47.0",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/go.opentelemetry.io/otel/trace"
+  },
+  {
+   "name": "go.uber.org/atomic",
+   "version": "v1.12.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/go.uber.org/atomic"
+  },
+  {
+   "name": "go.uber.org/multierr",
+   "version": "v1.11.0",
+   "license": "MIT",
+   "url": "https://pkg.go.dev/go.uber.org/multierr"
+  },
+  {
+   "name": "go.yaml.in/yaml/v4",
+   "version": "v4.0.0-rc.2",
+   "license": "Apache-2.0",
+   "url": "https://pkg.go.dev/go.yaml.in/yaml/v4"
+  },
+  {
+   "name": "golang.org/x/crypto",
+   "version": "v0.58.0",
+   "license": "BSD-3-Clause",
+   "url": "https://pkg.go.dev/golang.org/x/crypto"
+  },
+  {
+   "name": "golang.org/x/image",
+   "version": "v0.47.0",
+   "license": "BSD-3-Clause",
+   "url": "https://pkg.go.dev/golang.org/x/image"
+  },
+  {
+   "name": "golang.org/x/net",
+   "version": "v0.61.0",
+   "license": "BSD-3-Clause",
+   "url": "https://pkg.go.dev/golang.org/x/net"
+  },
+  {
+   "name": "golang.org/x/oauth2",
+   "version": "v0.36.0",
+   "license": "BSD-3-Clause",
+   "url": "https://pkg.go.dev/golang.org/x/oauth2"
+  },
+  {
+   "name": "golang.org/x/sync",
+   "version": "v0.24.0",
+   "license": "BSD-3-Clause",
+   "url": "https://pkg.go.dev/golang.org/x/sync"
+  },
+  {
+   "name": "golang.org/x/sys",
+   "version": "v0.49.0",
+   "license": "BSD-3-Clause",
+   "url": "https://pkg.go.dev/golang.org/x/sys"
+  },
+  {
+   "name": "golang.org/x/text",
+   "version": "v0.43.0",
+   "license": "BSD-3-Clause",
+   "url": "https://pkg.go.dev/golang.org/x/text"
+  }
+ ]
+}

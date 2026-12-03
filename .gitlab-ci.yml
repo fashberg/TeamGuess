@@ -1,0 +1,128 @@
+# GitLab CI for a GitLab mirror/instance of TeamGuess (the GitHub workflows in .github/ are the primary pipeline).
+#
+#   test   go vet + go test (Postgres/Redis services), TypeScript check
+#   build  container images with Buildah (rootless, no docker-in-docker, no privileged runner) →
+#            $CI_REGISTRY_IMAGE/teamguess-api, $CI_REGISTRY_IMAGE/teamguess-web
+#          and additionally to $GHCR_NAMESPACE (default ghcr.io/fashberg) when the CI/CD variables
+#          GHCR_USER + GHCR_TOKEN (classic PAT with write:packages, masked + protected) are set.
+#
+# Tags: main → latest + sha-<short>; git tag v1.2.3 → 1.2.3 + 1.2 + sha-<short>; schedule → latest + YYYYMMDD + sha-<short>.
+#
+# Weekly security rebuild: CI/CD → Schedules → New schedule, e.g. "0 3 * * 1" (Mondays 03:00), target branch main.
+# Scheduled pipelines build without the layer cache and always pull the base images, so OS package and base image
+# fixes land even without code changes.
+
+stages: [test, build]
+
+variables:
+  GHCR_NAMESPACE: ghcr.io/fashberg
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+go:
+  stage: test
+  image: golang:1.26-bookworm
+  # Same images/credentials as docker-compose.yml; the tests read DATABASE_URL/DATABASE_APP_URL/REDIS_URL (internal/config)
+  services:
+    - name: postgres:16-alpine
+      alias: postgres
+    - name: redis:7-alpine
+      alias: redis
+  variables:
+    POSTGRES_USER: teamguess
+    POSTGRES_PASSWORD: teamguess
+    POSTGRES_DB: teamguess
+    DATABASE_URL: postgres://teamguess:teamguess@postgres:5432/teamguess?sslmode=disable
+    DATABASE_APP_URL: postgres://teamguess_app:teamguess_app@postgres:5432/teamguess?sslmode=disable
+    REDIS_URL: redis://redis:6379/0
+    GOPATH: $CI_PROJECT_DIR/.go
+  cache:
+    key: go-$CI_COMMIT_REF_SLUG
+    paths: [.go/pkg/mod]
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "schedule"
+  script:
+    - apt-get update -qq && apt-get install -y -qq postgresql-client >/dev/null
+    - until pg_isready -h postgres -U teamguess; do sleep 1; done
+    # App role without owner rights (row-level security applies to it)
+    - PGPASSWORD=teamguess psql -h postgres -U teamguess -d teamguess -v ON_ERROR_STOP=1 -f deploy/postgres-init.sql
+    - cd backend
+    - go vet ./...
+    - go test -p 1 ./...
+
+web:
+  stage: test
+  image: node:20-alpine
+  cache:
+    key: pnpm-$CI_COMMIT_REF_SLUG
+    paths: [.pnpm-store]
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "schedule"
+  script:
+    - cd web
+    - npm install -g pnpm@9.15.9 --no-audit --no-fund
+    - pnpm config set store-dir "$CI_PROJECT_DIR/.pnpm-store"
+    - pnpm install --frozen-lockfile
+    - pnpm exec tsc --noEmit -p .
+
+.image:
+  stage: build
+  image: quay.io/buildah/stable:latest
+  variables:
+    STORAGE_DRIVER: vfs
+    BUILDAH_ISOLATION: chroot
+    BUILDAH_FORMAT: oci
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # pushes and scheduled pipelines on main
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/
+  script:
+    - |
+      set -eu
+      echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+      TAGS="sha-$CI_COMMIT_SHORT_SHA"
+      BUILD_ID="$CI_COMMIT_SHORT_SHA"
+      if [ -n "${CI_COMMIT_TAG:-}" ]; then
+        V="${CI_COMMIT_TAG#v}"; BUILD_ID="$CI_COMMIT_TAG"
+        TAGS="$TAGS $V $(echo "$V" | cut -d. -f1-2)"
+      else
+        TAGS="$TAGS latest"
+      fi
+      [ "$CI_PIPELINE_SOURCE" != "schedule" ] || TAGS="$TAGS $(date -u +%Y%m%d)"
+      CACHE="$CI_REGISTRY_IMAGE/cache/$IMAGE"
+      if [ "$CI_PIPELINE_SOURCE" = "schedule" ]; then
+        BUILD_OPTS="--no-cache --pull=always"
+      else
+        BUILD_OPTS="--pull=newer --layers --cache-from $CACHE --cache-to $CACHE"
+      fi
+      # shellcheck disable=SC2086
+      buildah build $BUILD_OPTS --platform linux/amd64 \
+        --build-arg BUILD_ID="$BUILD_ID" --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+        --label org.opencontainers.image.source="$CI_PROJECT_URL" --label org.opencontainers.image.revision="$CI_COMMIT_SHA" \
+        -t "$IMAGE:build" "$CONTEXT"
+      for t in $TAGS; do
+        buildah push "$IMAGE:build" "docker://$CI_REGISTRY_IMAGE/$IMAGE:$t"
+      done
+      if [ -n "${GHCR_USER:-}" ] && [ -n "${GHCR_TOKEN:-}" ]; then
+        echo "$GHCR_TOKEN" | buildah login -u "$GHCR_USER" --password-stdin ghcr.io
+        for t in $TAGS; do
+          buildah push "$IMAGE:build" "docker://$GHCR_NAMESPACE/$IMAGE:$t"
+        done
+      fi
+
+image-api:
+  extends: .image
+  variables:
+    IMAGE: teamguess-api
+    CONTEXT: backend
+
+image-web:
+  extends: .image
+  variables:
+    IMAGE: teamguess-web
+    CONTEXT: web

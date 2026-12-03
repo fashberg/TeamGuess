@@ -1,0 +1,10 @@
+# Subdomain mode only (applied by the scripts when BASE_DOMAIN is set): wildcard certificate for the landing page,
+# admin.<base> and all tenant hosts <slug>.<base>. Wildcards need DNS-01 → namespace Issuer ${WILDCARD_ISSUER}
+# (Cloud DNS solver, created manually – see HOWTO "Subdomain mode").
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: { name: teamguess-wildcard, namespace: ${NS} }
+spec:
+  secretName: teamguess-wildcard-tls
+  dnsNames: ["${BASE_DOMAIN}", "*.${BASE_DOMAIN}"]
+  issuerRef: { name: ${WILDCARD_ISSUER}, kind: Issuer }

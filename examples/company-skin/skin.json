@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "Acme",
+  "logo": { "light": "logo-light.svg", "dark": "logo-dark.svg" },
+  "favicon": "favicon.svg",
+  "icon": "icon-256.png",
+  "radius": 10,
+  "heroStyle": "band",
+  "gradient": ["#0b5d6b", "#1ea896", "#f2c14e"],
+  "light": {
+    "primary": "#0b5d6b", "primaryText": "#ffffff", "secondary": "#e2672b", "success": "#1f9d55", "error": "#d64545",
+    "warning": "#d9a21b", "info": "#1a7f9c", "background": "#f3f6f6", "paper": "#ffffff", "text": "#10262c",
+    "textSecondary": "#55707a", "divider": "#e1e8ea", "textGradient": ["#0b5d6b", "#1ea896"],
+    "heroBg": "#ffffff", "heroFg": "#10262c", "heroButtonBg": "#0b5d6b", "heroButtonFg": "#ffffff", "heroChip": "#e8f1f2",
+    "chipBg": "#0b5d6b", "chipFg": "#ffffff", "panelBg": "#0b5d6b", "panelFg": "#ffffff"
+  },
+  "dark": {
+    "primary": "#1ea896", "primaryText": "#06181c", "secondary": "#f28c55", "success": "#3ccf7a", "error": "#ff7a7a",
+    "warning": "#f2c14e", "info": "#5cc6e0", "background": "#081a1e", "paper": "#10282e", "text": "#e4eef0",
+    "textSecondary": "#9db6bc", "divider": "#1d3a41", "textGradient": ["#1ea896", "#f2c14e"],
+    "heroBg": "#10282e", "heroFg": "#ffffff", "heroButtonBg": "#1ea896", "heroButtonFg": "#06181c", "heroChip": "rgba(255,255,255,.12)",
+    "chipBg": "#1ea896", "chipFg": "#06181c", "panelBg": "#10282e", "panelFg": "#ffffff"
+  }
+}

@@ -1,0 +1,21 @@
+# CI: external Postgres/Redis, own secrets, registry credentials, ClusterIssuer
+postgresql: { enabled: false }
+redis: { enabled: false }
+externalDatabase:
+  existingSecret: teamguess-db
+externalRedis:
+  url: redis://redis.example.internal:6379/0
+secrets:
+  existingSecret: teamguess-own
+config:
+  tenant: acme
+  smtp: { host: smtp.example.com, user: mailer, existingSecret: teamguess-smtp, from: "TeamGuess <noreply@example.com>" }
+  entra: { clientId: 00000000-0000-0000-0000-000000000000, existingSecret: teamguess-entra }
+  env: { TENANT_IMPORT_MAX_MB: 2048 }
+ingress:
+  certManager: { issuerKind: ClusterIssuer, issuerName: letsencrypt-prod }
+api:
+  image: { tag: latest }
+  extraEnv:
+    - { name: LOG_PERSIST, value: "false" }
+registryCredentials: { registry: registry.example.com, username: robot, password: secret }

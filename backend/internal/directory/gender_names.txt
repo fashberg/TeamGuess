@@ -1,0 +1,134 @@
+# First-name → gender list for TeamGuess (company edition: inferring the gender of colleagues from their given
+# name so person questions show distractors of the same gender).
+#
+# Compiled by hand for this project from general knowledge of common German, English and international given
+# names – no third-party name database was copied, so it is covered by the project's own license.
+#
+# Format: a section header "[m]", "[f]" or "[x]" followed by names (whitespace separated, case-insensitive,
+# diacritics allowed – lookups also try an ASCII-folded form). [x] = ambiguous/unisex: the name is used by both
+# genders often enough that guessing would be wrong too often (Kim, Andrea, Sascha, …) → gender unknown.
+# A name listed in [x] always wins over [m]/[f].
+
+[m]
+aaron abdul abdullah abel abraham achim adam adolf adrian ahmad ahmed ahmet aidan aiden alain alan alban albert alberto
+albrecht aleksander aleksandar alessandro alex alexander alexandre alexandru alexei alexej alexis alfons alfonso alfred
+alfredo ali alois alonso alvaro amadeus ambrose amir amos anatol anders andre andré andreas andrei andrej andres andrés
+andrew andrzej andy angelo angus anselm anthony anton antonio antoine arash archibald archie ariel arjun armin arnaud
+arne arnold arno arnulf aron arthur artur arturo arvid arun ashok august augustin aurel aurelio austin axel ayaz aziz
+baptiste barnabas barry bartholomew bartosz basil bastian ben benedikt benedict beniamino benjamin benno bernard bernd
+bernhard berthold bertram bill billy björn bjorn blake bob bobby bodo bogdan boris brad bradley brandon brendan brian
+bruce bruno bryan burak burkhard caleb calvin cameron carl carlo carlos carsten cedric cem cenk cesar césar chad charles
+charlie chris christian christoph christophe christopher clark claude claudio claus clemens clément cliff clifford clive
+colin conor connor conrad constantin cornelius craig cristian cristiano curt curtis cyril cyrus damian damien dan daniel
+daniele danilo danny dario darius darren dave david davide dean declan dennis denis derek detlef detlev diego dieter
+dietmar dietrich dimitri dimitrios dirk dmitri dmitry domenico dominic dominik donald douglas duncan dustin dylan
+eberhard eckhard eddie edgar edmund eduard eduardo edward edwin egon ehsan eike einar elias elijah elmar emanuel emil
+emilio emmanuel emre enrico enrique enzo ephraim erhard eric erich erik ernesto ernst erwin esteban ethan etienne eugen
+eugene evan ewald fabian fabio fabrice faruk federico felipe felix ferdinand fernando filip filippo finn florian
+francesco francis francisco franco frank frans franz françois frederic frederick frederik fredrik friedhelm friedrich
+fritz gabriel gareth garrett gary gavin georg george georgios gerald gerard gerd gerhard gerrit gert giacomo gianluca
+gianni gilbert gino giorgio giovanni giuseppe goran gordon gottfried graham grant greg gregor gregory guido guillaume
+gunnar gunter günter günther gustav gustavo hakan hamid hamza hannes hans harald hari harold harry harvey hasan hassan
+hauke heiko heinrich heinz helge helmut hendrik henning henri henrik henry herbert hermann horst hubert hugh hugo
+hussein ian ibrahim igor ilias ilja ilya imran ingo ioannis isaac ismail ivan ivo jack jacob jacques jake jakob jakub
+james jamie jan janik janis janne jannik jason javier jens jeremy jeremias jerome jérôme jerry jesper jesús jim jimmy
+joachim joao joão joe joel joerg johan johann johannes john jon jonas jonathan jordi jorge jörg jose josé josef joseph
+joshua josip juan julian julien julio julius jun jürgen juergen justin justus kai kamil karim karl karsten kasper kaspar
+keith ken kenneth kenji kevin khaled kilian klaus konrad konstantin kristian kurt lars laurent laurenz leander lennard
+lennart leo leon leonard leonardo leonhard leopold levi liam linus lionel lorenz lorenzo louis luc luca lucas ludger
+ludwig luis luís luka lukas lutz maciej magnus mahmoud malte manfred manuel marc marcel marcello marcin marco marcus
+mario marius mark markus marko martin marvin mathias mathis matteo matthew matthias mattia matthäus mats maurice
+mauricio mauro max maxim maximilian mehmet meinhard michael michal michał michel miguel mikael mike mikhail milan
+milos miloš mirko mohamed mohammad mohammed moritz morten muhammad murat mustafa nathan nathaniel neil nelson niall
+nick nico niklas nikola nikolai nikolaus nikolas nils noah norbert norman olaf ole oliver omar oscar oskar otto owen
+pablo paolo pascal patrick patryk paul paulo pavel pawel paweł pedro peer per pete peter petr philip philipp phillip
+pierre piotr rafael rafal rafał raffaele rainer rajesh ralf ralph ramon randolf raphael raul raúl ray raymond reiner
+reinhard reinhold rené rene richard rico rob robert roberto robin rodrigo roger roland rolf roman romano ron ronald
+ronny rory ross rüdiger ruediger rudolf rudi rupert russell ryan said salvatore sam samuel sandro santiago
+sean sebastian sebastien sébastien selim sergei sergej sergey sergio siegfried simon soeren sören søren
+stanislaw stanley stefan stefano steffen stephan stephen steve steven sven sylvester taner tarek ted terry theo theodor
+theodore thilo thomas thor thorben thorsten tiago tilo tim timo timothy tobias todd tom tomas tomás tomasz tommy tony
+torben torsten travis tristan udo ulf ulrich umut uwe valentin vasilis victor viktor vincent vincenzo vinzenz vitali
+vladimir volker walter warren wayne werner wilfried wilhelm will william willi willy winfried wojciech wolf wolfgang
+xaver yannick yannik yasin yusuf yves zachary zoltan
+# more German/English/international male names
+achmed adalbert aleks alexandros alfie alwin ansgar anthimos armando arvind baldur benny berend bert bertil bodhi
+ burkard cai casimir christof christophorus claas clas cornelis dag dariusz dietz
+edgars edmond egbert eginhard ekkehard elmo emiel enes eron erol fabien falk fedor ferhat folker frieder friedemann
+fynn gebhard gerold gerwin gideon gilles giulio godehard gottlieb gunther hagen hanno harm hartmut hartwig heribert
+hilmar holger immanuel isidor ivar jannis jarno jesko joscha jost jupp knut kolja korbinian kuno lasse laszlo
+lauritz lenz lothar ludovic malik marek mariusz mathieu matthes maik meik merlin michi milo mischa nepomuk
+niels odo olivier onno ortwin oswald ottmar otmar pankraz pius quentin quirin raimund ramazan reimund
+reto rocco roderich romuald ruben ruprecht sami sandor siegmund sigmund silvio stavros swen tamas thies thoralf till
+tillmann tilman ulli urs vito volkmar waldemar wenzel wieland wigand wilko willem wim yannis yorck
+zeno
+# common Turkish, Arabic, Slavic, Asian (romanized) male names
+abdel adem alper arda aydin bariş baris berk bilal cengiz cihan doğan dogan efe emin emir enver
+erdem eren erkan ertan ferit fikret gökhan gokhan halil hüseyin huseyin ilhan ilker kaan kadir kemal kerem levent
+mahmut metin mert mesut necati okan onur orhan osman ozan recep sedat selçuk serkan sinan süleyman suleyman taha tamer
+tayfun tolga tuncay turgay ufuk ugur uğur veli volkan yavuz yunus zeki
+ bohdan borislav bronislav darko dejan dragan dusan dušan grzegorz jaroslav jaroslaw jerzy jiri jiří
+krzysztof ladislav lubomir miroslav nenad pavol predrag przemyslaw radek radoslaw radu sergiu slavko stanislav
+tadeusz vaclav václav vadim vlad vladislav yuri yury zbigniew zdenek zoran
+akira amit anand deepak dinesh ganesh hiroshi hiroki jian kazuki kenta koji kumar manish mohan naveen
+nikhil pradeep prakash pranav rahul raj rajiv rakesh ramesh ravi rohit sanjay satoshi shinji sunil suresh takashi
+takumi vijay vikram vivek yusuke
+can goran
+akin anmol arber binoy bivek bjarne dmytro endre hassib houssem lenny maksym matěj micha nicolas nik omari orest
+prakhar rohith saurav sener şener sepehr udbhav valentino vikas yash
+
+[f]
+ada adele adelheid adriana adrienne agata agathe agnes agnieszka aileen aisha alba alessandra alexandra alexia alice
+alicia alina aline alisa alison alissa alma alyssa amalia amanda amber amelia amelie amélie amina amy ana anastasia
+anastasija angela angelika angelina angelique anita anja anke ann anna annabel annabell annabelle anne annegret
+anneliese annemarie annett annette anni annika antje antonia antonella ariane astrid audrey aurelia aurora ayla ayse
+ayşe barbara beata beate beatrice beatrix bella benedikta bettina betty bianca birgit birte bjørg blanka brenda bridget
+brigitte britta brittany bärbel camilla carina carla carmen carola carolin caroline carolina cassandra catalina
+catherine cathrin cecilia cecile cécile celina celine céline charlotte chiara chloe chloé christa christel christiane
+christin christina christine cindy clara claudia colette constanze cordula cornelia corinna cristina dagmar daisy
+dana daniela danielle daphne debora deborah denise diana diane dilara dina dora doris dorota dorothea dorothee edith
+elaine eleanor elena eleni eleonora elfriede elif elisa elisabeth elise eliza elizabeth elke ella ellen elly elsa
+else elvira emilia emilie emily emma erika esra estelle esther eva evelin evelyn fabienne fatima fatma felicitas
+fenja finja fiona flora franca francesca franziska frauke freya frida frieda friederike gabriela gabriele gabriella
+gabrielle galina georgia georgina gerda gertrud gesa gesine giada gisela giulia gloria grace greta gretchen gudrun
+hadia hanna hannah hannelore hatice heidi heike helen helena helene helga henrike henriette hermine hildegard hilde
+ida ilka ilona ilse imke ines inga inge ingeborg ingrid irene irina iris irma isabel isabell isabella isabelle
+isolde ivana ivonne jacqueline jana janina janine jasmin jasmine jeanette jeannette jennifer jenny jessica joanna
+johanna josephine josefine judith julia juliane julie juliette jutta kaja karen karin karina karolina katarina
+katarzyna kate katharina katherine kathleen kathrin katja katrin kerstin kira klara laila lara larissa laura
+lea leah lena leni leonie lia liane lidia lilian liliana lilli lilly lina linda lisa liselotte lotte louisa louise
+luana lucia lucie lucy luisa luise luna lydia madeleine magdalena maike maja malgorzata małgorzata mandy manon manuela
+mara mareike margarete margaret margarita margit margot mari maria marianne marie mariella marina marion marisa
+marit marlene marta martha martina mary mathilde mathilda maya mechthild megan melanie melina melissa merle mia
+michaela michelle mila milena miriam mirjam monika monica nadia nadine nadja natalia natalie natalja nathalie nicole
+nina noemi nora olga olivia paula paulina pauline petra pia rachel rebecca rebekka regina renata renate ricarda rita
+romy rosa rosemarie ruth sabine sabrina sandra sara sarah selin selina silke silvia simona sina sofia sofie sonja
+sophia sophie stefanie stephanie susan susanne svenja svetlana swantje sybille sylvia tamara tanja tatjana teresa
+theresa therese tina ulrike ursula ute valentina valerie vanessa vera verena veronika victoria viktoria viola
+wiebke wilhelmina yasemin yvonne zeynep zoe zoé zofia
+# more German/English/international female names
+agnetha alena alexa aliyah amra angie annalena annalina antonie asta bea beatriz berit bernadette berta bertha
+brunhilde carlotta cassie cathleen cosima dajana dalia doreen dunja edda elfi elisabetta elli emine emmy
+erna eugenie fanny feline femke filiz franzi gertraud gina giovanna gitta hedwig heidrun hertha ilonka ina irmgard
+isa jule juli julika kaethe käthe karla katalin kati klothilde kornelia kristin kristina lieselotte lilo liv lore
+lorena lotta luzia madlen maren margarethe marlies marleen meike melek merve nele nicolette odile ophelia
+ottilie paloma patrizia philippa priska rahel ramona rike roswitha sabina sanne saskia senta sigrid silvana smilla
+solveig stine susi tabea tamina tessa thea theda tilda ulla uta valeska walburga waltraud wilma xenia yara zita
+# common Turkish, Arabic, Slavic, Asian (romanized) female names
+aleyna amira asli aslı aysel aylin aynur büşra busra derya dilek ebru elçin emel esma fadime feride gizem gül gulsen
+gülsen hacer hande hülya hulya ipek kübra melike meryem nazli nesrin nur nurcan özlem ozlem pinar pınar rabia seda
+sevgi sevim sibel songül tuba tülay yeliz yildiz zehra zuhal leila layla yasmin samira nour mariam maryam
+bozena bożena danuta elzbieta elżbieta halina irena jadwiga jelena justyna kasia krystyna ljiljana
+ludmila lyudmila milica mirela natasa nataša olena oksana snezana snežana tetiana vesna zdenka zuzana
+aiko akiko anjali deepa divya haruka kavita keiko lakshmi mai mei mina naoko neha pooja priya priyanka sakura
+shreya sunita yoko yumi
+aida avani bleona calypso claire harshita hazal kiara kimia lilith naima shannon shraddha swadha vivian yaren
+
+[x]
+# ambiguous / unisex: used by both genders, or male in one culture and female in another
+alex andrea ashley avery bailey billie casey charlie chris dana deniz dominique elia
+eliah gabi jaime jamie jean jesse jody jordan kay kelly kim kris lee lou luca
+maxi mika morgan nicola nikita noa océane pat quinn riley robin sacha sam sandy sascha simone
+sky taylor toni yuki wei michele jo jules nikola
+marian kiran sasha manu chun hui lin jin hyun min
+

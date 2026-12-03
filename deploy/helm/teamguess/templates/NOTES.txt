@@ -1,0 +1,25 @@
+TeamGuess {{ .Chart.AppVersion }} – release {{ .Release.Name }} in namespace {{ .Release.Namespace }}
+
+{{- if .Values.config.baseDomain }}
+Subdomain mode:
+  Landing page:      https://{{ .Values.config.baseDomain }}
+  Platform console:  https://admin.{{ .Values.config.baseDomain }}
+  Tenants:           https://<slug>.{{ .Values.config.baseDomain }}
+  DNS: {{ .Values.config.baseDomain }} and *.{{ .Values.config.baseDomain }} must point to your ingress.
+{{- else }}
+Single-host mode: {{ include "teamguess.publicUrl" . }}
+{{- end }}
+
+1. Wait for the rollout:
+     kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ include "teamguess.componentName" (list . "api") }}
+
+2. Create the first platform admin (prints a password; TOTP is set up on first login):
+     kubectl -n {{ .Release.Namespace }} exec deploy/{{ include "teamguess.componentName" (list . "api") }} -- /server create-admin <email> "<tenant name>"
+   Then sign in at {{ if .Values.config.baseDomain }}https://admin.{{ .Values.config.baseDomain }}{{ else }}{{ include "teamguess.publicUrl" . }}/login/local{{ end }}.
+
+{{- if not .Values.secrets.existingSecret }}
+
+3. Back up the generated secret – ENCRYPTION_KEY encrypts API keys/secrets in the database:
+     kubectl -n {{ .Release.Namespace }} get secret {{ include "teamguess.secretName" . }} -o yaml > teamguess-secrets.backup.yaml
+   (The secret and the volumes are kept on "helm uninstall"; delete them manually to wipe the installation.)
+{{- end }}

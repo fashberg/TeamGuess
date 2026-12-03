@@ -1,0 +1,19 @@
+apiVersion: v2
+name: teamguess
+description: TeamGuess – get to know your colleagues (or family) game. Go API, Next.js web app, bundled or external Postgres and Redis.
+type: application
+# Released in lockstep with the app: a git tag v1.2.3 publishes chart 1.2.3 with appVersion 1.2.3 (.github/workflows/helm.yml).
+# appVersion is the default image tag of both images.
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.25.0-0"
+home: https://github.com/fashberg/TeamGuess
+sources:
+  - https://github.com/fashberg/TeamGuess
+icon: https://raw.githubusercontent.com/fashberg/TeamGuess/main/web/public/icon.svg
+keywords: [teamguess, game, onboarding, team-building, family]
+maintainers:
+  - name: Folke Ashberg
+    url: https://github.com/fashberg
+annotations:
+  artifacthub.io/license: AGPL-3.0-only

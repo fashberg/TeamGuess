@@ -1,0 +1,15 @@
+# CI: adopting a deploy/k8s installation (same names/selectors as the plain manifests)
+fullnameOverride: teamguess
+legacyManifests: true
+api:
+  image: { repository: registry.example.com/teamguess/teamguess-api, tag: latest }
+  persistence: { storageClass: local-path }
+web:
+  image: { repository: registry.example.com/teamguess/teamguess-web, tag: latest }
+postgresql:
+  persistence: { storageClass: local-path }
+redis:
+  persistence: { storageClass: local-path }
+ingress:
+  host: teamguess.example.com
+  certManager: { createIssuer: true, acmeEmail: admin@example.com }

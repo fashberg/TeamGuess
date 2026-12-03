@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: postgres-init, namespace: ${NS} }
+data:
+  01-app-role.sh: |
+    #!/bin/sh
+    # App role without owner rights, so row-level security applies to it.
+    set -e
+    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" <<SQL
+    CREATE ROLE teamguess_app LOGIN PASSWORD '${APP_DB_PASSWORD}';
+    GRANT CONNECT ON DATABASE $POSTGRES_DB TO teamguess_app;
+    SQL
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres, namespace: ${NS} }
+spec:
+  selector: { app: postgres }
+  ports: [{ port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: postgres, namespace: ${NS} }
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata: { labels: { app: postgres } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - { name: POSTGRES_USER, value: teamguess }
+            - { name: POSTGRES_DB, value: teamguess }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: teamguess-secrets, key: DB_PASSWORD } }
+            - name: APP_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: teamguess-secrets, key: APP_DB_PASSWORD } }
+          ports: [{ containerPort: 5432 }]
+          readinessProbe: { exec: { command: ["pg_isready", "-U", "teamguess"] }, periodSeconds: 5 }
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 1Gi } }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+            - { name: init, mountPath: /docker-entrypoint-initdb.d }
+      volumes:
+        - name: init
+          configMap: { name: postgres-init, defaultMode: 0755 }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        ${STORAGE_CLASS_LINE}
+        resources: { requests: { storage: ${DB_SIZE} } }

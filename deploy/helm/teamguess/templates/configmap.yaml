@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "teamguess.configName" . }}
+  labels:
+    {{- include "teamguess.labels" (list . "api") | nindent 4 }}
+data:
+  HTTP_ADDR: ":8080"
+  PUBLIC_URL: {{ include "teamguess.publicUrl" . | quote }}
+  BASE_DOMAIN: {{ .Values.config.baseDomain | quote }}
+  TENANT: {{ .Values.config.tenant | quote }}
+  DEMO_TENANTS: {{ .Values.config.demoTenants | quote }}
+  IMPRINT: {{ .Values.config.imprint | quote }}
+  IMPRINT_EMAIL: {{ .Values.config.imprintEmail | quote }}
+  SUPER_ADMIN_EMAILS: {{ .Values.config.superAdminEmails | quote }}
+  STORAGE_DIR: /data/media
+  DEV_AUTH: "false"
+  ROLE: {{ .Values.config.role | quote }}
+  LOG_LEVEL: {{ .Values.config.logLevel | quote }}
+  LOG_RETENTION_DAYS: {{ .Values.config.logRetentionDays | quote }}
+  AUDIT_RETENTION_DAYS: {{ .Values.config.auditRetentionDays | quote }}
+  SMTP_HOST: {{ .Values.config.smtp.host | quote }}
+  SMTP_PORT: {{ .Values.config.smtp.port | quote }}
+  SMTP_USER: {{ .Values.config.smtp.user | quote }}
+  SMTP_FROM: {{ .Values.config.smtp.from | quote }}
+  SMTP_TLS: {{ .Values.config.smtp.tls | quote }}
+  ENTRA_CLIENT_ID: {{ .Values.config.entra.clientId | quote }}
+  {{- range $k, $v := .Values.config.env }}
+  {{ $k }}: {{ $v | toString | quote }}
+  {{- end }}

@@ -1,0 +1,36 @@
+# Reverse proxy with automatic HTTPS (Let's Encrypt, HTTP-01/TLS-ALPN on ports 80/443).
+# Same routing as the Kubernetes ingress: /api, /ws and the MCP OAuth metadata go straight to the API (WebSockets,
+# streaming and large uploads included), everything else to the web app. Caddy sets X-Forwarded-Host/-Proto;
+# the API derives the tenant host from them.
+{
+	email {$ACME_EMAIL}
+}
+
+(teamguess) {
+	@api path /api/* /ws /ws/* /.well-known/oauth-protected-resource* /.well-known/oauth-authorization-server*
+	handle @api {
+		reverse_proxy api:8080 {
+			# stream SSE/long responses immediately
+			flush_interval -1
+		}
+	}
+	handle {
+		reverse_proxy web:1337
+	}
+}
+
+# Single-host mode (BASE_DOMAIN empty)
+{$TEAMGUESS_HOST} {
+	import teamguess
+}
+
+# Subdomain mode (BASE_DOMAIN set): <base>, www.<base>, admin.<base> and <slug>.<base> all need certificates.
+# A wildcard certificate requires the ACME DNS-01 challenge, i.e. a Caddy build with your DNS provider's module
+# (e.g. xcaddy build --with github.com/caddy-dns/cloudflare) – see docs/DEPLOY.md. Replace the block above with:
+#
+# {$BASE_DOMAIN}, *.{$BASE_DOMAIN} {
+# 	tls {
+# 		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+# 	}
+# 	import teamguess
+# }

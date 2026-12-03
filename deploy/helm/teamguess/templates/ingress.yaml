@@ -1,0 +1,95 @@
+{{- if .Values.ingress.enabled }}
+{{- $full := include "teamguess.fullname" . }}
+{{- $base := .Values.config.baseDomain }}
+{{- $tlsSecret := include "teamguess.tlsSecret" . }}
+{{- $hosts := list }}
+{{- if $base }}
+{{- $hosts = list $base (printf "www.%s" $base) (printf "*.%s" $base) }}
+{{- else }}
+{{- $hosts = list (required "ingress.host is required in single-host mode" .Values.ingress.host) }}
+{{- end }}
+{{- $cm := .Values.ingress.certManager }}
+# {{ ternary "Subdomain mode: <base> (landing page), www.<base> (redirected by the web app), *.<base> (admin + tenants); TLS from the wildcard Certificate." "Single-host mode." (not (empty $base)) }}
+# Ingress controllers set X-Forwarded-Host; the API classifies the host from it.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $full }}
+  labels:
+    {{- include "teamguess.labels" (list . "web") | nindent 4 }}
+  annotations:
+    {{- if and (not $base) .Values.ingress.tls.enabled $cm.enabled }}
+    {{- if eq $cm.issuerKind "ClusterIssuer" }}
+    cert-manager.io/cluster-issuer: {{ $cm.issuerName | quote }}
+    {{- else }}
+    cert-manager.io/issuer: {{ $cm.issuerName | quote }}
+    {{- end }}
+    {{- end }}
+    # ingress-nginx only (ignored by Traefik): WebSocket timeouts + upload size
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    {{- with .Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - hosts:
+        {{- if $base }}
+        - {{ $base | quote }}
+        - {{ printf "*.%s" $base | quote }}
+        {{- else }}
+        - {{ .Values.ingress.host | quote }}
+        {{- end }}
+      secretName: {{ $tlsSecret }}
+  {{- end }}
+  rules:
+    {{- range $hosts }}
+    - host: {{ . | quote }}
+      http:
+        paths:
+          {{- include "teamguess.ingressPaths" $ | trim | nindent 10 }}
+    {{- end }}
+{{- if .Values.ingress.tenantTransfer.enabled }}
+---
+# Tenant backup/restore (platform admins): large request bodies only for /api/admin/tenants (restore ZIP up to
+# TENANT_IMPORT_MAX_MB), streamed to the API without buffering. Only matters for ingress-nginx; with Traefik it is
+# a plain duplicate route.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $full }}-tenant-transfer
+  labels:
+    {{- include "teamguess.labels" (list . "api") | nindent 4 }}
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-body-size: "1100m"
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
+    {{- with .Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- $tHost := ternary (printf "*.%s" $base) .Values.ingress.host (not (empty $base)) }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - hosts: [{{ $tHost | quote }}]
+      secretName: {{ $tlsSecret }}
+  {{- end }}
+  rules:
+    - host: {{ $tHost | quote }}
+      http:
+        paths:
+          - path: /api/admin/tenants
+            pathType: Prefix
+            backend:
+              {{- include "teamguess.backend" (list . "api") | nindent 14 }}
+{{- end }}
+{{- end }}

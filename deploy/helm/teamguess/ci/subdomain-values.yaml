@@ -1,0 +1,13 @@
+# CI: subdomain mode with a wildcard certificate and a chart-managed HTTP-01 issuer
+config:
+  baseDomain: teamguess.example.com
+  demoTenants: "demo:company,familydemo:family"
+  imprint: "Jane Doe|Main Street 1|12345 City"
+  imprintEmail: legal@example.com
+ingress:
+  className: nginx
+  certManager:
+    createIssuer: true
+    acmeEmail: admin@example.com
+  wildcardCertificate:
+    issuerName: letsencrypt-dns

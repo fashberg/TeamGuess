@@ -1,0 +1,71 @@
+# Subdomain mode only (BASE_DOMAIN set; replaces 60-ingress.yaml – same name, so switching modes updates it in place):
+# <base> (landing page), www.<base> (redirected by the web middleware), *.<base> (admin + tenants).
+# TLS from the wildcard Certificate (06-certificate.yaml), therefore no cert-manager annotation here.
+# ingress-nginx and Traefik set X-Forwarded-Host; the API classifies the host from it.
+# /.well-known/oauth-*: OAuth metadata of the MCP server (internal/api/oauth.go), served by the API at the host root.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: teamguess
+  namespace: ${NS}
+  annotations:
+    # Controller-neutral: works with ingress-nginx and Traefik (k3s default).
+    # ingress-nginx only: WebSocket timeouts + upload size (ignored by Traefik, which streams bodies
+    # without a size limit and keeps WebSockets open; HTTP->HTTPS redirect = Traefik entrypoint config).
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+spec:
+  ingressClassName: ${INGRESS_CLASS}
+  tls:
+    - hosts: ["${BASE_DOMAIN}", "*.${BASE_DOMAIN}"]
+      secretName: teamguess-wildcard-tls
+  rules:
+    - host: "${BASE_DOMAIN}"
+      http:
+        paths:
+          - { path: /api, pathType: Prefix, backend: { service: { name: teamguess-api, port: { number: 8080 } } } }
+          - { path: /ws, pathType: Prefix, backend: { service: { name: teamguess-api, port: { number: 8080 } } } }
+          - { path: /.well-known/oauth-protected-resource, pathType: Prefix, backend: { service: { name: teamguess-api, port: { number: 8080 } } } }
+          - { path: /.well-known/oauth-authorization-server, pathType: Prefix, backend: { service: { name: teamguess-api, port: { number: 8080 } } } }
+          - { path: /, pathType: Prefix, backend: { service: { name: teamguess-web, port: { number: 1337 } } } }
+    - host: "www.${BASE_DOMAIN}"
+      http:
+        paths:
+          - { path: /api, pathType: Prefix, backend: { service: { name: teamguess-api, port: { number: 8080 } } } }
+          - { path: /ws, pathType: Prefix, backend: { service: { name: teamguess-api, port: { number: 8080 } } } }
+          - { path: /.well-known/oauth-protected-resource, pathType: Prefix, backend: { service: { name: teamguess-api, port: { number: 8080 } } } }
+          - { path: /.well-known/oauth-authorization-server, pathType: Prefix, backend: { service: { name: teamguess-api, port: { number: 8080 } } } }
+          - { path: /, pathType: Prefix, backend: { service: { name: teamguess-web, port: { number: 1337 } } } }
+    - host: "*.${BASE_DOMAIN}"
+      http:
+        paths:
+          - { path: /api, pathType: Prefix, backend: { service: { name: teamguess-api, port: { number: 8080 } } } }
+          - { path: /ws, pathType: Prefix, backend: { service: { name: teamguess-api, port: { number: 8080 } } } }
+          - { path: /.well-known/oauth-protected-resource, pathType: Prefix, backend: { service: { name: teamguess-api, port: { number: 8080 } } } }
+          - { path: /.well-known/oauth-authorization-server, pathType: Prefix, backend: { service: { name: teamguess-api, port: { number: 8080 } } } }
+          - { path: /, pathType: Prefix, backend: { service: { name: teamguess-web, port: { number: 1337 } } } }
+---
+# Tenant backup/restore (platform admins): larger request bodies only for /api/admin/tenants (restore ZIP up to
+# TENANT_IMPORT_MAX_MB), streamed to the API without buffering. Same name in both ingress files.
+# Only needed for ingress-nginx (body limit/buffering); with Traefik it is a plain duplicate route.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: teamguess-tenant-transfer
+  namespace: ${NS}
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-body-size: "1100m"
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
+spec:
+  ingressClassName: ${INGRESS_CLASS}
+  tls:
+    - hosts: ["*.${BASE_DOMAIN}"]
+      secretName: teamguess-wildcard-tls
+  rules:
+    - host: "*.${BASE_DOMAIN}"
+      http:
+        paths:
+          - { path: /api/admin/tenants, pathType: Prefix, backend: { service: { name: teamguess-api, port: { number: 8080 } } } }
