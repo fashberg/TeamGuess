@@ -3585,10 +3585,25 @@
       "adminHint": "Admin? Go to the admin login",
       "demos": "Try the demo:"
     },
-    "mock": {
-      "level": "Level 4",
-      "points": "+12 points",
-      "question": "Who leads the marketing team?"
+    "shots": {
+      "title": "A look inside",
+      "text": "Real screenshots from the demo – all people are fictional, the portraits are AI-generated.",
+      "photoAlt": "Game question: Who is this? A portrait photo with four names to choose from",
+      "resultAlt": "Result: answered correctly, with points and details about the person",
+      "items": {
+        "home": {
+          "title": "Your day at a glance",
+          "text": "Streak, question of the day and one tap to play – in the browser or as an app."
+        },
+        "leaderboard": {
+          "title": "Leaderboards",
+          "text": "This week, this month, all time – for people, departments, locations and 1:1 duels."
+        },
+        "family": {
+          "title": "Family edition",
+          "text": "Who's who in the family? Kinship is worked out automatically from the family tree."
+        }
+      }
     },
     "features": {
       "title": "Everything a team needs to get acquainted",

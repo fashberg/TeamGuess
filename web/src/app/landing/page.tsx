@@ -57,35 +57,58 @@ const STEPS = [
 /** Normalises a team name to a host label (slug). */
 const toSlug = (v: string) => v.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/^-+|-+$/g, "");
 
-/** Small illustration of a game question (pure CSS/MUI, no images). */
-function QuestionMock() {
-  const t = useTranslations("landing.mock");
-  const options = [
-    { name: "Anna K.", color: "#6c4dff" }, { name: "Jonas M.", color: "#ff4d8d", correct: true },
-    { name: "Lea S.", color: "#00a3a3" }, { name: "Mehmet Y.", color: "#ff9f1c" },
-  ];
+/** One app screenshot in a phone-like frame. Light and dark variants are both rendered; CSS (.light/.dark on <html>)
+ * shows the matching one, so there is no flash before the colour scheme is known. Files: public/screens/<name>-<locale>-<mode>.webp */
+function AppShot({ name, alt, eager, sx }: { name: string; alt: string; eager?: boolean; sx?: object }) {
+  const locale = useLocale() === "de" ? "de" : "en";
+  const frame = { width: "100%", height: "auto", aspectRatio: "520 / 1125", display: "block", borderRadius: "22px",
+    border: "6px solid #14122b", bgcolor: "#14122b",
+    boxShadow: "0 0 0 1px rgba(255,255,255,.14), 0 24px 60px rgba(20,10,60,.35)" };
   return (
-    <Card elevation={8} sx={{ width: "100%", maxWidth: 360, mx: "auto", borderRadius: "14px", transform: { md: "rotate(2deg)" } }} aria-hidden>
-      <CardContent sx={{ p: 2.5 }}>
-        <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
-          <Chip size="small" label={t("level")} sx={{ background: "var(--gw-chip-bg)", color: "var(--gw-chip-fg)" }} />
-          <Typography variant="caption" color="text.secondary">{t("points")}</Typography>
-        </Stack>
-        <Typography sx={{ fontWeight: 800, mb: 1.5 }}>{t("question")}</Typography>
-        <Stack spacing={1}>
-          {options.map((o) => (
-            <Stack key={o.name} direction="row" spacing={1.5} sx={{
-              alignItems: "center", p: 1, borderRadius: "8px", border: 1,
-              borderColor: o.correct ? "success.main" : "divider", bgcolor: o.correct ? "rgba(46,160,67,.12)" : "transparent",
-            }}>
-              <Avatar sx={{ width: 32, height: 32, bgcolor: o.color, fontSize: 14 }}>{o.name[0]}</Avatar>
-              <Typography sx={{ flex: 1, fontWeight: 600 }}>{o.name}</Typography>
-              {o.correct && <CheckCircleRoundedIcon color="success" fontSize="small" />}
-            </Stack>
-          ))}
-        </Stack>
-      </CardContent>
-    </Card>
+    <Box sx={{ position: "relative", ...sx }}>
+      {(["light", "dark"] as const).map((m) => (
+        <Box key={m} component="img" src={`/screens/${name}-${locale}-${m}.webp`} alt={m === "light" ? alt : ""} aria-hidden={m === "dark" || undefined}
+          loading={eager ? "eager" : "lazy"} decoding="async" className={m === "light" ? "gw-logo-light-only" : "gw-logo-dark-only"} sx={frame} />
+      ))}
+    </Box>
+  );
+}
+
+/** Hero: a photo question in front of its result screen. */
+function HeroShots() {
+  const t = useTranslations("landing.shots");
+  return (
+    <Box data-testid="landing-hero-shots" sx={{ position: "relative", width: "100%", maxWidth: { xs: 340, md: 440 }, mx: "auto",
+      height: { xs: 420, sm: 480, md: 560 } }}>
+      <AppShot name="result" alt={t("resultAlt")} eager
+        sx={{ position: "absolute", left: 0, top: { xs: 36, md: 44 }, width: { xs: "52%", md: "54%" }, transform: "rotate(-6deg)", opacity: 0.96 }} />
+      <AppShot name="photo" alt={t("photoAlt")} eager
+        sx={{ position: "absolute", right: 0, top: 0, width: { xs: "56%", md: "58%" }, transform: "rotate(4deg)" }} />
+    </Box>
+  );
+}
+
+/** Three more screenshots with captions. */
+function ShotsSection() {
+  const t = useTranslations("landing.shots");
+  return (
+    <Container component="section" id="screenshots" maxWidth="lg" data-testid="landing-screenshots" sx={{ px: { xs: 2, sm: 3 }, py: { xs: 6, md: 9 } }}>
+      <Typography component="h2" variant="h4" sx={{ fontWeight: 900, textAlign: "center", mb: 1, ...gradientText, display: "table", mx: "auto" }}>
+        {t("title")}
+      </Typography>
+      <Typography color="text.secondary" sx={{ textAlign: "center", mb: { xs: 4, md: 6 }, maxWidth: 640, mx: "auto" }}>{t("text")}</Typography>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: { xs: 5, sm: 3, md: 5 } }}>
+        {(["home", "leaderboard", "family"] as const).map((k) => (
+          <Stack key={k} spacing={2} sx={{ alignItems: "center", textAlign: "center" }}>
+            <AppShot name={k} alt={t(`items.${k}.title`)} sx={{ width: "100%", maxWidth: 280 }} />
+            <Box>
+              <Typography variant="h6" sx={{ fontWeight: 800 }}>{t(`items.${k}.title`)}</Typography>
+              <Typography color="text.secondary" variant="body2" sx={{ maxWidth: 300, mx: "auto" }}>{t(`items.${k}.text`)}</Typography>
+            </Box>
+          </Stack>
+        ))}
+      </Box>
+    </Container>
   );
 }
 
@@ -186,7 +209,7 @@ export default function LandingPage() {
                 {t("cta.adminHint")}
               </MuiLink>
             </Stack>
-            <QuestionMock />
+            <HeroShots />
           </Box>
         </Container>
       </Box>
@@ -233,6 +256,9 @@ export default function LandingPage() {
           </Box>
         </Container>
       </Box>
+
+      {/* App screenshots (demo data, AI-generated portraits) */}
+      <ShotsSection />
 
       {/* Family edition: examples of relationship questions */}
       <Container component="section" id="family" maxWidth="lg" data-testid="landing-family" sx={{ px: { xs: 2, sm: 3 }, py: { xs: 6, md: 9 } }}>

@@ -27,6 +27,20 @@ test("landing: open source section + GitHub link, no plans, no signup/mailto", a
   await expect(page.getByTestId("landing-legal-link")).toHaveAttribute("href", "/privacy-impress.html");
 });
 
+test("landing: app screenshots in the hero and in their own section, matching locale + colour scheme", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.getByTestId("landing-hero-shots");
+  await expect(hero.locator("img:visible")).toHaveCount(2); // only the variant of the current colour scheme is shown
+  const section = page.getByTestId("landing-screenshots");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.locator("img:visible")).toHaveCount(3);
+  for (const img of await page.locator("img[src^='/screens/']:visible").all()) {
+    await expect(img).toHaveJSProperty("complete", true);
+    expect(await img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0); // the file exists
+    await expect(img).toHaveAttribute("src", /\/screens\/(photo|result|home|leaderboard|family)-(de|en)-(light|dark)\.webp$/);
+  }
+});
+
 test("landing: no horizontal scroll at phone width", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("landing-opensource")).toBeVisible();

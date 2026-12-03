@@ -168,7 +168,7 @@ export const config = {
       // Pages (HTML/RSC incl. prefetches – host routing must apply to them too); API proxy, static files and
       // images, the service worker (/sw.js, Web Push) and the OAuth metadata (/.well-known/oauth-*, MCP server) need
       // neither a nonce nor host routing
-      source: "/((?!api/|\\.well-known/|audio/|sbom\\.json|_next/static|_next/image|icon\\.svg|icons/|manifest\\.webmanifest|sw\\.js|favicon\\.ico).*)",
+      source: "/((?!api/|\\.well-known/|audio/|sbom\\.json|_next/static|_next/image|icon\\.svg|icons/|screens/|manifest\\.webmanifest|sw\\.js|favicon\\.ico).*)",
     },
     // Same-origin proxy to the Go API (apiProxyTarget)
     "/api/:path*",

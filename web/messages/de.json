@@ -3585,10 +3585,25 @@
       "adminHint": "Admin? Hier geht's zum Admin-Login",
       "demos": "Demo ausprobieren:"
     },
-    "mock": {
-      "level": "Level 4",
-      "points": "+12 Punkte",
-      "question": "Wer leitet das Team Marketing?"
+    "shots": {
+      "title": "So sieht TeamGuess aus",
+      "text": "Echte Screenshots aus der Demo – alle Personen sind erfunden, die Porträts KI-generiert.",
+      "photoAlt": "Spielfrage: Wer ist das? Ein Porträtfoto mit vier Namen zur Auswahl",
+      "resultAlt": "Ergebnis: richtig beantwortet, mit Punkten und Infos zur Person",
+      "items": {
+        "home": {
+          "title": "Dein Tag auf einen Blick",
+          "text": "Streak, Frage des Tages und mit einem Tipp geht's los – im Browser oder als App."
+        },
+        "leaderboard": {
+          "title": "Ranglisten",
+          "text": "Diese Woche, diesen Monat, für immer – nach Personen, Abteilungen, Standorten und im 1:1."
+        },
+        "family": {
+          "title": "Familien-Edition",
+          "text": "Wer ist wer in der Familie? Verwandtschaftsgrade werden automatisch aus dem Stammbaum berechnet."
+        }
+      }
     },
     "features": {
       "title": "Alles, was ein Team zum Kennenlernen braucht",
