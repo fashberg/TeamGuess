@@ -1,10 +1,10 @@
-FROM node:20-alpine AS deps
+FROM node:25-alpine AS deps
 WORKDIR /app
 RUN npm install -g pnpm@9.15.9 --no-audit --no-fund
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
-FROM node:20-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 RUN npm install -g pnpm@9.15.9 --no-audit --no-fund
 COPY --from=deps /app/node_modules ./node_modules
@@ -15,7 +15,7 @@ ARG BUILD_DATE=
 ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_BUILD_ID=$BUILD_ID NEXT_PUBLIC_BUILD_DATE=$BUILD_DATE
 RUN pnpm build
 
-FROM node:20-alpine
+FROM node:25-alpine
 # Pick up Alpine security fixes on every (scheduled) rebuild, not only when the base image is republished
 RUN apk upgrade --no-cache
 WORKDIR /app
