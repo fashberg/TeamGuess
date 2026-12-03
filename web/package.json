@@ -20,7 +20,7 @@
     "@mui/material": "6.5.0",
     "@mui/material-nextjs": "6.5.0",
     "@reduxjs/toolkit": "2.9.0",
-    "@simplewebauthn/browser": "13.3.0",
+    "@simplewebauthn/browser": "14.0.0",
     "canvas-confetti": "1.9.3",
     "next": "15.5.28",
     "next-intl": "4.14.9",
