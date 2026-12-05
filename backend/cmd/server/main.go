@@ -4,6 +4,7 @@
 //	server seed       – creates demo tenants and exits
 //	server migrate    – runs only the migrations
 //	server create-admin <email> "<tenant>" – creates tenant + platform admin (password is printed)
+//	server delete-tenant <slug> <slug> – deletes a tenant with all its data (slug typed twice as confirmation)
 //	server healthcheck – exits 0 if the local server answers /readyz (container healthchecks; the image has no shell)
 package main
 
@@ -248,6 +249,24 @@ func run() error {
 	jobs.RegisterChatMail(queue, srv.RunChatMailDigest)
 	jobs.RegisterDemoReset(queue, srv.ResetDemoTenant) // nightly demo tenant reset (api/demo_reset.go)
 
+	if cmd == "delete-tenant" {
+		// server delete-tenant <slug> <slug> – same as Admin → Tenants → Delete; demo tenants listed in
+		// DEMO_TENANTS are created again (with fresh demo data) on the next API start
+		if len(os.Args) < 4 || os.Args[2] != os.Args[3] {
+			return errors.New("usage: server delete-tenant <slug> <slug>   (slug twice as confirmation)")
+		}
+		t, err := store.GetTenantBySlug(ctx, database.Sys, os.Args[2])
+		if err != nil {
+			return fmt.Errorf("tenant %q: %w", os.Args[2], err)
+		}
+		users, media, err := srv.DeleteTenant(ctx, t)
+		if err != nil {
+			return err
+		}
+		slog.Info("audit: tenant deleted", "tenant", t.ID, "slug", t.Slug, "name", t.Name, "edition", t.Edition,
+			"users", users, "media", media, "by", "cli", "critical", true)
+		return nil
+	}
 	roleWorker := cfg.Role == "all" || cfg.Role == "worker"
 	roleAPI := cfg.Role == "all" || cfg.Role == "api"
 	if roleWorker {

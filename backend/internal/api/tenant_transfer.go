@@ -15,7 +15,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	"github.com/teamguess/backend/internal/storage"
 	"github.com/teamguess/backend/internal/store"
 	"github.com/teamguess/backend/internal/tenantio"
 )
@@ -232,28 +231,30 @@ func (s *Server) adminDeleteTenant(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := context.WithoutCancel(r.Context()) // finish even when the browser goes away
-	rows, _ := s.DB.Sys.Query(ctx, `SELECT id FROM users WHERE tenant_id=$1`, t.ID)
-	userIDs, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+	users, media, err := s.DeleteTenant(ctx, t)
 	if err != nil {
 		s.fail(w, r, err)
 		return
 	}
+	slog.InfoContext(r.Context(), "audit: tenant deleted", "tenant", t.ID, "slug", t.Slug, "name", t.Name, "edition", t.Edition,
+		"users", users, "media", media, "by", principal(r).UserID, "critical", true)
+	writeJSON(w, http.StatusOK, map[string]any{"deleted": true, "users": users, "media": media})
+}
+
+// DeleteTenant deletes a tenant with all its data (DB cascade), photos/uploads, demo snapshot, sessions and caches.
+// Shared by the admin handler and the `server delete-tenant` command (in-memory caches of other processes are
+// not reached – restart the API after deleting from the command line). Returns the number of accounts and files.
+func (s *Server) DeleteTenant(ctx context.Context, t store.Tenant) (users, media int, err error) {
+	rows, _ := s.DB.Sys.Query(ctx, `SELECT id FROM users WHERE tenant_id=$1`, t.ID)
+	userIDs, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+	if err != nil {
+		return 0, 0, err
+	}
 	if _, err := s.DB.Sys.Exec(ctx, `DELETE FROM tenants WHERE id=$1`, t.ID); err != nil {
-		s.fail(w, r, err)
-		return
+		return 0, 0, err
 	}
-	media := 0
-	if l, ok := s.Storage.(storage.Lister); ok { // photos and uploads live under <tenant id>/
-		if objs, err := l.List(ctx, t.ID.String()+"/"); err == nil {
-			for _, o := range objs {
-				if s.Storage.Delete(ctx, o.Key) == nil {
-					media++
-				}
-			}
-		} else {
-			slog.WarnContext(ctx, "tenant media not listed", "tenant", t.Slug, "err", err)
-		}
-	}
+	media = s.deleteStoragePrefix(ctx, t.ID.String()+"/") // photos and uploads live under <tenant id>/
+	s.dropDemoSnapshot(ctx, t.ID)
 	for _, id := range userIDs {
 		s.Sessions.DestroyUser(ctx, id)
 		s.Engine.InvalidateTrainer(id)
@@ -261,7 +262,5 @@ func (s *Server) adminDeleteTenant(w http.ResponseWriter, r *http.Request) {
 	s.Board.SetHidden(ctx, t.ID, false) // drops the leaderboard keys
 	s.Engine.InvalidateDirectory(t.ID)
 	s.invalidateTenant(t.ID)
-	slog.InfoContext(r.Context(), "audit: tenant deleted", "tenant", t.ID, "slug", t.Slug, "name", t.Name, "edition", t.Edition,
-		"users", len(userIDs), "media", media, "by", principal(r).UserID, "critical", true)
-	writeJSON(w, http.StatusOK, map[string]any{"deleted": true, "users": len(userIDs), "media": media})
+	return len(userIDs), media, nil
 }

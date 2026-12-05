@@ -522,6 +522,7 @@ bin/ktg logs deploy/teamguess-api --tail=100 -f    # API/worker log
 bin/ktg get certificate                           # TLS (Ready = True)
 bin/ktg get events --sort-by=.lastTimestamp       # recent events
 bin/ktg exec deploy/teamguess-api -- /server create-admin <email> "<tenant>"
+bin/ktg exec deploy/teamguess-api -- /server delete-tenant <slug> <slug>   # like Admin → Tenants → Delete; restart the API afterwards (demo tenants are re-created)
 bin/ktg exec -it postgres-0 -- psql -U teamguess teamguess   # database
 ```
 
