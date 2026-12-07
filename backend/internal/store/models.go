@@ -38,7 +38,10 @@ type TenantSettings struct {
 	ProfileEditURL    string           `json:"profileEditUrl,omitempty"`    // empty = Microsoft profile
 	PersonalizedShare float64          `json:"personalizedShare,omitempty"` // share of personalized questions (0..1), default 0.7
 	Timezone          string           `json:"timezone,omitempty"`          // default Europe/Berlin
-	Skin              string           `json:"skin,omitempty"`              // tenant default skin: "" (= platform default) | default | company | arcade | notebook | glass | rocket | slate
+	// origin (https://host[:port], also https://*.example.com) allowed to embed the lobby screen /<slug>/dashboard in an
+	// iframe ("" = nowhere); set only via PUT /api/admin/tenants/{id}/lobby-link/embed (api/lobby_embed.go)
+	LobbyEmbedOrigin string `json:"lobbyEmbedOrigin,omitempty"`
+	Skin             string `json:"skin,omitempty"` // tenant default skin: "" (= platform default) | default | company | arcade | notebook | glass | rocket | slate
 	// skins players may choose (empty = all public skins; private skins such as "company" (the tenant's brand
 	// package) only when they are the tenant default); the default skin must be in the list if one is set (see api/skins.go)
 	AllowedSkins  []string `json:"allowedSkins,omitempty"`

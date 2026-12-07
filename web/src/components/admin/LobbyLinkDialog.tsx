@@ -1,15 +1,15 @@
 "use client";
 // Admin: lobby screen link (kiosk dashboard /<slug>/dashboard/?authcode=…). The code is stored only as a hash, so the
 // full link is shown once, right after creating/rotating; afterwards only its status (active since, last fetched).
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Stack, TextField, Typography } from "@mui/material";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import AutorenewRoundedIcon from "@mui/icons-material/AutorenewRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import EditionMessages from "@/components/EditionMessages";
-import { useCreateLobbyLinkMutation, useDeleteLobbyLinkMutation, useLobbyLinkQuery } from "@/lib/lobbyApi";
+import { useCreateLobbyLinkMutation, useDeleteLobbyLinkMutation, useLobbyLinkQuery, useSetLobbyEmbedMutation } from "@/lib/lobbyApi";
 import { useErrorMessage } from "@/lib/useSafe";
 
 export default function LobbyLinkDialog({ tenantId, tenantName, family, onClose }: {
@@ -93,9 +93,51 @@ function LobbyLinkDialogInner({ tenantId, tenantName, onClose }: { tenantId: str
             </>}>{t(`${confirm}Confirm`)}</Alert>
           )}
           {err && <Alert severity="error">{err}</Alert>}
+          {data && <EmbedOriginField tenantId={tenantId} current={data.embedOrigin ?? ""} link={link} />}
         </Stack>
       </DialogContent>
       <DialogActions><Button onClick={onClose}>{tc("close")}</Button></DialogActions>
     </Dialog>
+  );
+}
+
+/** Origin allowed to embed the dashboard in an iframe (frame-ancestors of /<slug>/dashboard); "" = none. */
+function EmbedOriginField({ tenantId, current, link }: { tenantId: string; current: string; link: string | null }) {
+  const t = useTranslations("lobbyLink");
+  const errMsg = useErrorMessage();
+  const [value, setValue] = useState(current);
+  const [save, state] = useSetLobbyEmbedMutation();
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => setValue(current), [current]);
+  const doSave = async () => {
+    setMsg(null);
+    try {
+      const r = await save({ tenantId, origin: value }).unwrap();
+      setValue(r.embedOrigin); setMsg({ ok: true, text: t("embedSaved") });
+    } catch (e) { setMsg({ ok: false, text: errMsg(e) }); }
+  };
+  const src = link ?? "https://…/dashboard/?authcode=…";
+  return (
+    <>
+      <Divider />
+      <Typography variant="subtitle2">{t("embedTitle")}</Typography>
+      <Typography variant="body2" color="text.secondary">{t("embedHint")}</Typography>
+      <Stack direction={{ xs: "column", sm: "row" }} sx={{ gap: 1, alignItems: { sm: "flex-start" } }}>
+        <TextField size="small" fullWidth label={t("embedLabel")} placeholder={t("embedPlaceholder")} value={value}
+          onChange={(e) => { setValue(e.target.value); setMsg(null); }} inputProps={{ "data-testid": "lobby-embed-origin", spellCheck: false }} />
+        <Button variant="outlined" disabled={state.isLoading || value.trim() === current} onClick={() => void doSave()}
+          data-testid="lobby-embed-save" sx={{ flex: "none" }}>{t("embedSave")}</Button>
+      </Stack>
+      {msg && <Alert severity={msg.ok ? "success" : "error"}>{msg.text}</Alert>}
+      {current && (
+        <>
+          <Typography variant="body2" color="text.secondary">{t("embedSnippet")}</Typography>
+          <Box sx={{ p: 1.5, borderRadius: 1, bgcolor: "action.hover", fontFamily: "monospace", fontSize: 12, wordBreak: "break-all" }}
+            data-testid="lobby-embed-snippet">
+            {`<iframe src="${src}" style="border:0;width:100%;aspect-ratio:9/16" allow="fullscreen" referrerpolicy="no-referrer"></iframe>`}
+          </Box>
+        </>
+      )}
+    </>
   );
 }

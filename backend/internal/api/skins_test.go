@@ -175,7 +175,7 @@ func TestSkinSettingsAPI(t *testing.T) {
 	}
 	logo := b["logo"].(map[string]any)["light"].(string)
 	if r := e.raw("GET", logo, "", nil); r.Code != 200 || r.Header().Get("Content-Type") != "image/svg+xml" ||
-		!strings.Contains(r.Header().Get("Cache-Control"), "immutable") || !strings.Contains(r.Header().Get("Content-Security-Policy"), "sandbox") {
+		r.Header().Get("Cache-Control") != "public, max-age=86400" || !strings.Contains(r.Header().Get("Content-Security-Policy"), "sandbox") {
 		t.Fatalf("brand asset: %d %v", r.Code, r.Header())
 	}
 	if r := e.raw("GET", strings.Replace(logo, b["version"].(string), "000000000000", 1), "", nil); r.Code != 200 || r.Header().Get("Cache-Control") != "no-cache" {

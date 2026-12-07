@@ -157,6 +157,7 @@ func (s *Server) Router() http.Handler {
 		r.Get("/lobby/{slug}", s.lobby)
 		r.Post("/lobby/{slug}/session", s.lobbySession) // code → HttpOnly cookie (the link's ?authcode= can leave the URL)
 		r.Get("/lobby/{slug}/media/{loop}/{n}", s.lobbyMediaFile)
+		r.Get("/lobby/{slug}/embed", s.lobbyEmbed)            // frame-ancestors for the dashboard page (web middleware)
 		r.Get("/brand/{slug}/{version}/{file}", s.brandAsset) // company skin assets, public (brand.go)
 
 		r.Group(func(r chi.Router) {
@@ -434,6 +435,7 @@ func (s *Server) Router() http.Handler {
 					r.Get("/tenants/{id}/lobby-link", s.adminGetLobbyLink) // lobby screen link (lobby.go)
 					r.Post("/tenants/{id}/lobby-link", s.adminCreateLobbyLink)
 					r.Delete("/tenants/{id}/lobby-link", s.adminDeleteLobbyLink)
+					r.Put("/tenants/{id}/lobby-link/embed", s.adminPutLobbyEmbed) // iframe embedding (lobby_embed.go)
 					r.Get("/users/{id}/overrides", s.adminUserOverrides)
 					r.Put("/users/{id}/overrides", s.adminPutUserOverrides)
 					r.With(s.uploadLimit).Post("/users/{id}/overrides/photo", s.adminPostOverridePhoto)

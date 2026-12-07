@@ -25,6 +25,7 @@
       "listText": "Diese Verwandten spielen noch nicht mit. Lade sie per E-Mail ein – sie bekommen einen persönlichen Link.",
       "showAll": "Alle {count} anzeigen",
       "errors": {
+    "invalid_origin": "Ungültige Adresse – erlaubt ist nur ein HTTPS-Origin wie https://intranet.example.com (ohne Pfad), optional mit Platzhalter https://*.example.com.",
         "invites_closed": "Einladungen verschicken gerade nur die Admins deiner Familie – frag sie, ob sie {name} einladen.",
         "not_in_reach": "Du kannst nur nahe Verwandte einladen (höchstens zwei Verwandtschaftsschritte entfernt).",
         "already_has_login": "{name} spielt schon mit.",
@@ -4010,7 +4011,14 @@
     "rotate": "Neuen Link erzeugen",
     "revoke": "Löschen",
     "rotateConfirm": "Neuen Link erzeugen? Der bisherige Link funktioniert dann sofort nicht mehr.",
-    "revokeConfirm": "Lobby-Link löschen? Bildschirme mit diesem Link zeigen danach nichts mehr an."
+    "revokeConfirm": "Lobby-Link löschen? Bildschirme mit diesem Link zeigen danach nichts mehr an.",
+    "embedTitle": "In andere Seite einbetten (iframe)",
+    "embedHint": "Erlaubt genau einer Website, das Dashboard per iframe einzubinden, z. B. einer Intranet-Seite. Nur HTTPS, ohne Pfad. Leer = Einbetten verboten. Bestehende Bildschirme im iframe laden das Dashboard nach dem Speichern einmal neu.",
+    "embedLabel": "Erlaubter Origin",
+    "embedPlaceholder": "https://intranet.example.com",
+    "embedSave": "Speichern",
+    "embedSaved": "Gespeichert",
+    "embedSnippet": "Einbettungs-Code (Link einsetzen):"
   },
   "autocrop": {"title": "Auto-Zuschnitt der Profilbilder", "intro": "Profilbilder werden automatisch um das Gesicht zugeschnitten. Mit den Reglern siehst du live, wie die Bilder mit anderen Werten aussähen. Gespeicherte Werte gelten für alle künftigen automatischen Zuschnitte; vorhandene Bilder änderst du mit „Auto-Zuschnitt anwenden“.", "faceShare": "Gesichtsgröße (Zoom)", "faceShareHint": "Höher = näher am Gesicht", "eyeLine": "Augenhöhe", "eyeLineHint": "Abstand der Augen vom oberen Rand", "maxPad": "Rand bei engen Porträts", "maxPadHint": "Wie weit ein enges Porträt über den Bildrand hinaus aufgefüllt werden darf", "reset": "Standard wiederherstellen", "save": "Als Standard speichern", "saved": "Werte als Standard gespeichert.", "legend": "Großes Bild: Vorschau mit den Reglerwerten · kleines Bild: aktuelles Profilbild", "current": "Aktuelles Profilbild", "state": {"auto": "Automatisch", "manual": "Selbst gewählt", "noface": "Kein Gesicht", "noOriginal": "Kein Original"}, "noFaceHint": "Kein Gesicht erkannt – mittig", "previewError": "Vorschau nicht verfügbar", "selectAll": "Alle", "selectNone": "Keine", "selectAuto": "Nur automatische", "selected": "{count} von {total} ausgewählt", "apply": "Auto-Zuschnitt für Auswahl anwenden ({count})", "confirmTitle": "Auto-Zuschnitt anwenden?", "confirmText": "{count, plural, one {Ein ausgewähltes Profilbild wird} other {# ausgewählte Profilbilder werden}} mit den aktuellen Reglerwerten neu zugeschnitten.", "confirmManual": "Darunter {count, plural, one {ist ein Bild, dessen Ausschnitt die Person selbst gewählt hat} other {sind # Bilder, deren Ausschnitt die Personen selbst gewählt haben}} – dieser Ausschnitt wird überschrieben.", "confirm": "Anwenden", "progress": "{done} von {total} bearbeitet …", "summary": "Fertig: {cropped} neu zugeschnitten, {unchanged} unverändert, {noface} ohne Gesicht, {errors} Fehler.", "faceUnavailable": "Die Gesichtserkennung ist gerade nicht verfügbar – die Vorschau zeigt die aktuellen Bilder.", "empty": "Noch keine Profilbilder vorhanden."},
   "duel": {
@@ -4143,7 +4151,8 @@
       "tagline": "Wie gut kennst du deine Familie?"
     },
     "lobbyLink": {
-      "hint": "Ein Dashboard für einen Bildschirm, z. B. beim Familienfest (Hochformat 9:16): Bestenlisten der Woche und insgesamt, Quizfragen und ein QR-Code zum Mitspielen – in einer Endlosschleife mit frischen Daten. Der Link selbst ist der Zugang: ohne Anmeldung, nur lesend und nur für diese Anzeige. Behandle ihn wie ein Passwort. Optional lässt sich die Anzeige per URL anpassen: &theme=light für einen hellen Hintergrund, &lang=de für Deutsch (Standard: dunkel und Englisch)."
+      "hint": "Ein Dashboard für einen Bildschirm, z. B. beim Familienfest (Hochformat 9:16): Bestenlisten der Woche und insgesamt, Quizfragen und ein QR-Code zum Mitspielen – in einer Endlosschleife mit frischen Daten. Der Link selbst ist der Zugang: ohne Anmeldung, nur lesend und nur für diese Anzeige. Behandle ihn wie ein Passwort. Optional lässt sich die Anzeige per URL anpassen: &theme=light für einen hellen Hintergrund, &lang=de für Deutsch (Standard: dunkel und Englisch).",
+      "embedHint": "Erlaubt genau einer Website, das Dashboard per iframe einzubinden, z. B. eurer Familien-Website. Nur HTTPS, ohne Pfad. Leer = Einbetten verboten. Bestehende Bildschirme im iframe laden das Dashboard nach dem Speichern einmal neu."
     },
     "deletion": {"deleteText": "{name} wird sofort deaktiviert und überall ausgeblendet – im Stammbaum, in Fragen, Listen und Bestenlisten (die verknüpfte Person im Stammbaum ebenfalls). Die Anmeldung ist gesperrt, offene Sitzungen enden."},
     "orgchart": {"showInChart": "Im Stammbaum zeigen", "eggWinPoints": "+{points} Punkte ({perPerson}/Familienmitglied)"},

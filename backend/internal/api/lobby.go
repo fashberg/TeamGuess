@@ -76,18 +76,30 @@ func lobbyCookiePath(r *http.Request) string {
 	return "/api/lobby/" + url.PathEscape(chi.URLParam(r, "slug"))
 }
 
-func (s *Server) setLobbyCookie(w http.ResponseWriter, r *http.Request, code string, maxAge int) {
-	http.SetCookie(w, &http.Cookie{Name: lobbyCookie, Value: code, Path: lobbyCookiePath(r), HttpOnly: true,
-		Secure: strings.HasPrefix(s.Cfg.PublicURL, "https://"), SameSite: http.SameSiteStrictMode, MaxAge: maxAge})
+// With iframe embedding allowed (lobby_embed.go) and HTTPS, the cookie is SameSite=None + Partitioned (CHIPS): it is
+// sent inside the embedding page's iframe, but kept in that top-level site's own cookie jar.
+func (s *Server) setLobbyCookie(w http.ResponseWriter, r *http.Request, t store.Tenant, code string, maxAge int) {
+	secure := strings.HasPrefix(s.Cfg.PublicURL, "https://")
+	c := &http.Cookie{Name: lobbyCookie, Value: code, Path: lobbyCookiePath(r), HttpOnly: true,
+		Secure: secure, SameSite: http.SameSiteStrictMode, MaxAge: maxAge}
+	if maxAge < 0 && secure { // clearing: also drop a partitioned cookie (a partitioned cookie is only replaced by one)
+		p := *c
+		p.SameSite, p.Partitioned = http.SameSiteNoneMode, true
+		http.SetCookie(w, &p)
+	} else if t.Settings.LobbyEmbedOrigin != "" && secure {
+		c.SameSite, c.Partitioned = http.SameSiteNoneMode, true
+	}
+	http.SetCookie(w, c)
 }
 
 // lobbySession: POST /api/lobby/{slug}/session with X-Lobby-Code – exchanges the link's code for an HttpOnly cookie,
 // so the screen can drop ?authcode= from its address bar (reloads authenticate with the cookie).
 func (s *Server) lobbySession(w http.ResponseWriter, r *http.Request) {
-	if _, ok := s.lobbyTenant(w, r); !ok {
+	t, ok := s.lobbyTenant(w, r)
+	if !ok {
 		return
 	}
-	s.setLobbyCookie(w, r, strings.TrimSpace(r.Header.Get(lobbyCodeHeader)), int(lobbyCookieAge.Seconds()))
+	s.setLobbyCookie(w, r, t, strings.TrimSpace(r.Header.Get(lobbyCodeHeader)), int(lobbyCookieAge.Seconds()))
 	writeJSON(w, 200, map[string]bool{"ok": true})
 }
 
@@ -106,7 +118,7 @@ func (s *Server) lobbyTenant(w http.ResponseWriter, r *http.Request) (store.Tena
 	}
 	invalid := func() { // before writing the response: a cookie that no longer works is cleared
 		if fromCookie {
-			s.setLobbyCookie(w, r, "", -1)
+			s.setLobbyCookie(w, r, store.Tenant{}, "", -1)
 		}
 		writeErr(w, http.StatusUnauthorized, "invalid_code")
 	}
@@ -326,12 +338,12 @@ func (s *Server) lobbyMediaFile(w http.ResponseWriter, r *http.Request) {
 
 // ---- Admin: lobby link (tenant admins of the tenant, super admins) ----
 
-func (s *Server) writeLobbyLink(w http.ResponseWriter, l *store.LobbyLink, link string) {
+func (s *Server) writeLobbyLink(w http.ResponseWriter, l *store.LobbyLink, link, embedOrigin string) {
 	if l == nil {
-		writeJSON(w, 200, map[string]any{"active": false})
+		writeJSON(w, 200, map[string]any{"active": false, "embedOrigin": embedOrigin})
 		return
 	}
-	out := map[string]any{"active": true, "createdAt": l.CreatedAt, "lastUsedAt": l.LastUsedAt}
+	out := map[string]any{"active": true, "createdAt": l.CreatedAt, "lastUsedAt": l.LastUsedAt, "embedOrigin": embedOrigin}
 	if link != "" {
 		out["link"] = link // only right after creating/rotating: the code itself is not stored
 	}
@@ -350,13 +362,13 @@ func (s *Server) adminGetLobbyLink(w http.ResponseWriter, r *http.Request) {
 		return e
 	})
 	if errors.Is(err, store.ErrNotFound) {
-		s.writeLobbyLink(w, nil, "")
+		s.writeLobbyLink(w, nil, "", t.Settings.LobbyEmbedOrigin)
 		return
 	} else if err != nil {
 		s.fail(w, r, err)
 		return
 	}
-	s.writeLobbyLink(w, &l, "")
+	s.writeLobbyLink(w, &l, "", t.Settings.LobbyEmbedOrigin)
 }
 
 // adminCreateLobbyLink creates or rotates the link (the previous one stops working).
@@ -390,7 +402,7 @@ func (s *Server) adminCreateLobbyLink(w http.ResponseWriter, r *http.Request) {
 		msg = "audit: lobby screen link rotated"
 	}
 	slog.InfoContext(r.Context(), msg, "tenant", t.ID, "by", principal(r).UserID, "critical", true)
-	s.writeLobbyLink(w, &l, s.lobbyLinkURL(t.Slug, code))
+	s.writeLobbyLink(w, &l, s.lobbyLinkURL(t.Slug, code), t.Settings.LobbyEmbedOrigin)
 }
 
 func (s *Server) adminDeleteLobbyLink(w http.ResponseWriter, r *http.Request) {
@@ -410,5 +422,5 @@ func (s *Server) adminDeleteLobbyLink(w http.ResponseWriter, r *http.Request) {
 	if deleted {
 		slog.InfoContext(r.Context(), "audit: lobby screen link revoked", "tenant", t.ID, "by", principal(r).UserID, "critical", true)
 	}
-	s.writeLobbyLink(w, nil, "")
+	s.writeLobbyLink(w, nil, "", t.Settings.LobbyEmbedOrigin)
 }

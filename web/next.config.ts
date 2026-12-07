@@ -3,9 +3,9 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const isDev = process.env.NODE_ENV === "development";
 
-// Content Security Policy: set by src/middleware.ts (per-request nonce) so there is exactly one CSP.
+// Content Security Policy and X-Frame-Options: set by src/middleware.ts (per-request nonce; the lobby screen may be
+// framed by one origin per tenant) so there is exactly one CSP.
 const securityHeaders = [
-  { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // Camera: take profile photo (manual tenants)

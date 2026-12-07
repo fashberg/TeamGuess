@@ -269,6 +269,14 @@ test.describe("lobby screen", () => {
     await expect(page.getByTestId("lobby-invalid")).toBeVisible();
   });
 
+  test("not frameable unless the tenant allows an origin; the rest of the app never", async ({ request }) => {
+    for (const path of ["/demo/dashboard", "/login", "/"]) {
+      const res = await request.get(path, { maxRedirects: 0 });
+      expect(res.headers()["content-security-policy"], path).toContain("frame-ancestors 'none'");
+      expect(res.headers()["x-frame-options"], path).toBe("DENY");
+    }
+  });
+
   test("always dark, even with a light colour scheme preference", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await mockLobby(page, lobbyData("family"));

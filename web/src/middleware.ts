@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const isDev = process.env.NODE_ENV === "development";
 
-function buildCsp(nonce: string) {
+function buildCsp(nonce: string, frameAncestors = "'none'") {
   return [
     "default-src 'self'",
     "img-src 'self' data: blob:",
@@ -21,7 +21,7 @@ function buildCsp(nonce: string) {
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "object-src 'none'",
-    "frame-ancestors 'none'",
+    `frame-ancestors ${frameAncestors}`,
     "base-uri 'self'",
     "form-action 'self'",
   ].join("; ");
@@ -104,6 +104,32 @@ function apiProxyTarget(pathname: string, search: string): string | null {
   return null;
 }
 
+// Lobby screen /<slug>/dashboard: a tenant admin may allow one origin to frame it (API: GET /api/lobby/{slug}/embed,
+// validated server-side). Cached briefly per slug; on errors the page stays unframeable.
+const DASHBOARD_RE = /^\/([a-z0-9-]+)\/dashboard\/?$/i;
+const EMBED_TTL_MS = 30_000;
+const ORIGIN_RE = /^https?:\/\/(\*\.)?[a-z0-9.-]+(:\d{1,5})?$/;
+const embedCache = new Map<string, { origin: string; at: number }>();
+
+async function lobbyEmbedOrigin(slug: string, host: string, proto: string): Promise<string> {
+  const key = `${host}|${slug.toLowerCase()}`;
+  const hit = embedCache.get(key);
+  if (hit && Date.now() - hit.at < EMBED_TTL_MS) return hit.origin;
+  let origin = "";
+  try {
+    const r = await fetch(`${apiUpstream()}/api/lobby/${encodeURIComponent(slug)}/embed`, {
+      headers: { "X-Forwarded-Host": host, "X-Forwarded-Proto": proto }, cache: "no-store", signal: AbortSignal.timeout(2000),
+    });
+    if (r.ok) {
+      const o = String(((await r.json()) as { origin?: string }).origin ?? "");
+      if (ORIGIN_RE.test(o)) origin = o;
+    }
+  } catch { /* API unreachable: not frameable */ }
+  if (embedCache.size > 1000) embedCache.clear();
+  embedCache.set(key, { origin, at: Date.now() });
+  return origin;
+}
+
 function isMcpRequest(req: NextRequest) {
   const ct = req.headers.get("content-type") ?? "", accept = req.headers.get("accept") ?? "";
   if (req.headers.has("next-action")) return false; // server actions
@@ -112,7 +138,7 @@ function isMcpRequest(req: NextRequest) {
   return req.method === "DELETE" && req.headers.has("mcp-session-id");
 }
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   // API paths: proxy to the Go backend (external rewrite = streamed by the Next.js server, honours proxyTimeout)
   const upstream = apiProxyTarget(req.nextUrl.pathname, req.nextUrl.search);
   if (upstream) return NextResponse.rewrite(upstream);
@@ -151,7 +177,9 @@ export function middleware(req: NextRequest) {
   }
 
   const nonce = btoa(crypto.randomUUID());
-  const csp = buildCsp(nonce);
+  const dash = pathname.match(DASHBOARD_RE);
+  const embed = dash ? await lobbyEmbedOrigin(dash[1], host.raw, proto) : "";
+  const csp = buildCsp(nonce, embed ? `'self' ${embed}` : "'none'");
   const headers = new Headers(req.headers);
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", csp);
@@ -159,6 +187,8 @@ export function middleware(req: NextRequest) {
     ? NextResponse.rewrite(target(), { request: { headers } })
     : NextResponse.next({ request: { headers } });
   res.headers.set("Content-Security-Policy", csp);
+  // legacy browsers: X-Frame-Options can't name an origin → only left out where a tenant allowed framing
+  if (!embed) res.headers.set("X-Frame-Options", "DENY");
   return res;
 }
 

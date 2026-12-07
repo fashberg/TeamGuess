@@ -25,6 +25,7 @@
       "listText": "These relatives aren't playing yet. Invite them by email – they get a personal link.",
       "showAll": "Show all {count}",
       "errors": {
+    "invalid_origin": "Invalid address – only an HTTPS origin such as https://intranet.example.com (no path) is allowed, optionally with a wildcard https://*.example.com.",
         "invites_closed": "Right now only your family's admins send invitations – ask them to invite {name}.",
         "not_in_reach": "You can only invite close relatives (at most two kinship steps away).",
         "already_has_login": "{name} is already playing.",
@@ -4010,7 +4011,14 @@
     "rotate": "Create new link",
     "revoke": "Delete",
     "rotateConfirm": "Create a new link? The previous link stops working immediately.",
-    "revokeConfirm": "Delete the lobby link? Screens using it will show nothing afterwards."
+    "revokeConfirm": "Delete the lobby link? Screens using it will show nothing afterwards.",
+    "embedTitle": "Embed in another page (iframe)",
+    "embedHint": "Allows exactly one website to include the dashboard in an iframe, e.g. an intranet page. HTTPS only, no path. Empty = embedding not allowed. Screens already showing it in an iframe reload the dashboard once after saving.",
+    "embedLabel": "Allowed origin",
+    "embedPlaceholder": "https://intranet.example.com",
+    "embedSave": "Save",
+    "embedSaved": "Saved",
+    "embedSnippet": "Embed code (insert the link):"
   },
   "autocrop": {"title": "Auto crop of profile photos", "intro": "Profile photos are cropped automatically around the face. The sliders show live how the photos would look with other values. Saved values apply to all future automatic crops; to change existing photos, use “Apply auto crop”.", "faceShare": "Face size (zoom)", "faceShareHint": "Higher = closer to the face", "eyeLine": "Eye height", "eyeLineHint": "Distance of the eyes from the top edge", "maxPad": "Margin for tight portraits", "maxPadHint": "How far a tight portrait may be padded beyond the image edge", "reset": "Restore defaults", "save": "Save as default", "saved": "Values saved as default.", "legend": "Large image: preview with the slider values · small image: current profile photo", "current": "Current profile photo", "state": {"auto": "Automatic", "manual": "Self-chosen", "noface": "No face", "noOriginal": "No original"}, "noFaceHint": "No face detected – centred", "previewError": "Preview not available", "selectAll": "All", "selectNone": "None", "selectAuto": "Automatic only", "selected": "{count} of {total} selected", "apply": "Apply auto crop to selection ({count})", "confirmTitle": "Apply auto crop?", "confirmText": "{count, plural, one {One selected profile photo} other {# selected profile photos}} will be re-cropped with the current slider values.", "confirmManual": "This includes {count, plural, one {one photo whose crop the person chose themselves} other {# photos whose crop the people chose themselves}} – that crop will be overwritten.", "confirm": "Apply", "progress": "{done} of {total} processed …", "summary": "Done: {cropped} re-cropped, {unchanged} unchanged, {noface} without a face, {errors} errors.", "faceUnavailable": "Face detection is currently unavailable – the preview shows the current photos.", "empty": "No profile photos yet."},
   "duel": {
@@ -4143,7 +4151,8 @@
       "tagline": "How well do you know your family?"
     },
     "lobbyLink": {
-      "hint": "A dashboard for a screen, e.g. at a family get-together (portrait 9:16): this week's and all-time leaderboards, quiz questions and a QR code to join – in an endless loop with fresh data. The link itself is the key: no sign-in, read-only and only for this display. Treat it like a password. The display can be adjusted via the URL: append &theme=light for a light background or &lang=de for German (default: dark and English)."
+      "hint": "A dashboard for a screen, e.g. at a family get-together (portrait 9:16): this week's and all-time leaderboards, quiz questions and a QR code to join – in an endless loop with fresh data. The link itself is the key: no sign-in, read-only and only for this display. Treat it like a password. The display can be adjusted via the URL: append &theme=light for a light background or &lang=de for German (default: dark and English).",
+      "embedHint": "Allows exactly one website to include the dashboard in an iframe, e.g. your family website. HTTPS only, no path. Empty = embedding not allowed. Screens already showing it in an iframe reload the dashboard once after saving."
     },
     "deletion": {"deleteText": "{name} is disabled immediately and hidden everywhere – in the family tree, questions, lists and leaderboards (the linked person in the tree too). Sign-in is blocked and open sessions end."},
     "orgchart": {"showInChart": "Show in family tree", "eggWinPoints": "+{points} points ({perPerson}/family member)"},

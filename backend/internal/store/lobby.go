@@ -101,3 +101,13 @@ func LeaderboardHiddenUsers(ctx context.Context, q Q) (map[uuid.UUID]bool, error
 	}
 	return out, rows.Err()
 }
+
+// SetLobbyEmbedOrigin stores the origin allowed to embed the tenant's lobby screen ("" removes it).
+func SetLobbyEmbedOrigin(ctx context.Context, q Q, tenantID uuid.UUID, origin string) error {
+	if origin == "" {
+		_, err := q.Exec(ctx, `UPDATE tenants SET settings = settings - 'lobbyEmbedOrigin' WHERE id=$1`, tenantID)
+		return err
+	}
+	_, err := q.Exec(ctx, `UPDATE tenants SET settings = jsonb_set(settings, '{lobbyEmbedOrigin}', to_jsonb($2::text)) WHERE id=$1`, tenantID, origin)
+	return err
+}

@@ -429,7 +429,8 @@ func (s *Server) adminUpdateTenant(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, code)
 		return
 	}
-	if !p.IsSuperAdmin() { // tenant admins may only change settings, not SSO/domains/status
+	in.Settings.LobbyEmbedOrigin = cur.Settings.LobbyEmbedOrigin // validated + audited only by PUT …/lobby-link/embed
+	if !p.IsSuperAdmin() {                                       // tenant admins may only change settings, not SSO/domains/status
 		settings := in.Settings
 		settings.AuthMode = cur.Settings.AuthMode // sign-in method (Entra/manual) is set only by the super admin
 		settings.Demo = cur.Settings.Demo         // demo tenant: super admin only (tenant admins see it read-only)

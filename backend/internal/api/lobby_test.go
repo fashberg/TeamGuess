@@ -360,3 +360,86 @@ func TestLobbyCookieExchange(t *testing.T) {
 		t.Fatalf("rotated: %d cleared=%v", w.Code, cleared)
 	}
 }
+
+// TestLobbyEmbed: origin validation, admin-only setting (kept by the tenant PUT), public lookup for the web
+// middleware, and a SameSite=None + Partitioned lobby cookie while embedding is allowed (HTTPS only).
+func TestLobbyEmbed(t *testing.T) {
+	e := newManualEnv(t)
+	for in, want := range map[string]string{"https://Intranet.Example.com/": "https://intranet.example.com", "": "",
+		"https://*.example.com": "https://*.example.com", "https://screen.example.com:8443": "https://screen.example.com:8443"} {
+		if got, ok := e.s.normalizeEmbedOrigin(in); !ok || got != want {
+			t.Errorf("valid %q → %q %v", in, got, ok)
+		}
+	}
+	for _, in := range []string{"http://example.com", "https://*.com", "https://example.com/path", "https://a.example.com?x=1",
+		"https://user@example.com", "https://ex ample.com", "javascript:alert(1)", "https://a.*.example.com", "*"} {
+		if got, ok := e.s.normalizeEmbedOrigin(in); ok {
+			t.Errorf("invalid %q accepted as %q", in, got)
+		}
+	}
+
+	tn := e.tenant(store.TenantActive, false)
+	admin := e.user(tn, "admin."+uuid.NewString()[:6]+"@corp.test", store.RoleTenantAdmin)
+	player := e.user(tn, "p."+uuid.NewString()[:6]+"@corp.test", store.RolePlayer)
+	sess := ovSession(t, e, tn, admin, store.RoleTenantAdmin)
+	psess := ovSession(t, e, tn, player, store.RolePlayer)
+	path := "/api/admin/tenants/" + tn.ID.String() + "/lobby-link"
+	embed := func() string {
+		w := e.raw("GET", "/api/lobby/"+tn.Slug+"/embed", "", nil)
+		return jsonBody(t, w)["origin"].(string)
+	}
+	if embed() != "" {
+		t.Fatal("embedding allowed by default")
+	}
+	if r := e.do("PUT", path+"/embed", map[string]any{"origin": "https://intranet.example.com"}, psess); r.code != 403 {
+		t.Fatalf("player may set: %d", r.code)
+	}
+	if r := e.do("PUT", path+"/embed", map[string]any{"origin": "http://intranet.example.com"}, sess); r.code != 400 {
+		t.Fatalf("http origin: %d", r.code)
+	}
+	if r := e.do("PUT", path+"/embed", map[string]any{"origin": "https://Intranet.example.com/"}, sess); r.code != 200 || r.body["embedOrigin"] != "https://intranet.example.com" {
+		t.Fatalf("set: %d %v", r.code, r.body)
+	}
+	if got := embed(); got != "https://intranet.example.com" {
+		t.Fatalf("lookup: %q", got)
+	}
+	if r := e.do("GET", path, nil, sess); r.body["embedOrigin"] != "https://intranet.example.com" {
+		t.Fatalf("admin view: %v", r.body)
+	}
+	// the generic tenant PUT neither changes nor drops it
+	if r := e.do("PUT", "/api/admin/tenants/"+tn.ID.String(), map[string]any{"name": tn.Name, "slug": tn.Slug, "status": tn.Status, "settings": map[string]any{"lobbyEmbedOrigin": "https://evil.example.com", "timezone": "Europe/Berlin"}}, sess); r.code != 200 {
+		t.Fatalf("tenant put: %d %v", r.code, r.body)
+	}
+	e.s.invalidateTenant(tn.ID)
+	if got := embed(); got != "https://intranet.example.com" {
+		t.Fatalf("after tenant put: %q", got)
+	}
+
+	// HTTPS: partitioned cross-site cookie while embedding is allowed
+	code := codeOf(t, e.do("POST", path, nil, sess).body["link"].(string), tn.Slug)
+	pub := e.s.Cfg.PublicURL
+	e.s.Cfg.PublicURL = "https://teamguess.example.com"
+	defer func() { e.s.Cfg.PublicURL = pub }()
+	cookie := func() *http.Cookie {
+		w := e.raw("POST", "/api/lobby/"+tn.Slug+"/session", "", map[string]string{lobbyCodeHeader: code})
+		for _, c := range w.Result().Cookies() {
+			if c.Name == lobbyCookie {
+				return c
+			}
+		}
+		t.Fatalf("no cookie: %d", w.Code)
+		return nil
+	}
+	if c := cookie(); c.SameSite != http.SameSiteNoneMode || !c.Partitioned || !c.Secure || !c.HttpOnly {
+		t.Fatalf("embedded cookie: %+v", c)
+	}
+	if r := e.do("PUT", path+"/embed", map[string]any{"origin": ""}, sess); r.code != 200 {
+		t.Fatalf("clear: %d", r.code)
+	}
+	if got := embed(); got != "" {
+		t.Fatalf("cleared lookup: %q", got)
+	}
+	if c := cookie(); c.SameSite != http.SameSiteStrictMode || c.Partitioned {
+		t.Fatalf("cookie without embedding: %+v", c)
+	}
+}
