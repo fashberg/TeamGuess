@@ -160,7 +160,7 @@ func (s *Server) brandAsset(w http.ResponseWriter, r *http.Request) {
 	h := w.Header()
 	h.Set("Content-Type", ctype)
 	if current == version {
-		h.Set("Cache-Control", "public, max-age=31536000, immutable")
+		h.Set("Cache-Control", "public, max-age=86400") // static content is cached for at most 24 h
 	} else {
 		h.Set("Cache-Control", "no-cache")
 	}

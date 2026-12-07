@@ -178,8 +178,8 @@ gradient, house font) plus the referenced logos, favicon, app icon and font file
   svg/png/jpg/webp/woff2/woff/ttf/otf with matching content, SVGs without scripts/handlers/external references,
   ZIP ≤ 4 MB / files ≤ 3 MB total / ≤ 2 MB each.
 - **Where it applies:** app shell, login pages (also before sign-in), lobby screen, org chart root node, favicon,
-  PWA manifest (theme colour + app icon), skin pickers. Assets are public under the versioned, immutable URL
-  `/api/brand/<slug>/<version>/<file>` (version = content hash; served with a sandboxing CSP).
+  PWA manifest (theme colour + app icon), skin pickers. Assets are public under the versioned URL
+  `/api/brand/<slug>/<version>/<file>` (version = content hash; cached for at most 24 h, served with a sandboxing CSP).
 - **Storage:** table `tenant_brands` (normalized ZIP in the database, RLS `tenant_isolation`), part of tenant
   backup/restore and therefore of the nightly demo reset snapshot.
 - **Migration `00085_tenant_brands`:** creates the table and maps skin ids that are no longer in the registry (in

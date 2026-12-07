@@ -18,7 +18,7 @@ func (s *Server) audioAsset(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "not_found")
 		return
 	}
-	s.serveAsset(w, r, "audio/"+name, "audio/mpeg", "private, max-age=604800")
+	s.serveAsset(w, r, "audio/"+name, "audio/mpeg", "private, max-age=86400")
 }
 
 // sbom: GET /api/about/sbom – dependencies + licenses (about page), signed-in only.
