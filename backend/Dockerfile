@@ -1,5 +1,5 @@
 # cgo (glibc) build: the local age/gender model runs via ONNX Runtime (github.com/yalue/onnxruntime_go, dlopen)
-FROM golang:1.26-bookworm AS build
+FROM golang:1.27-bookworm AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
